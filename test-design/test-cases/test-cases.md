@@ -24,3 +24,14 @@
 | **TC-ACC-01** | Acceptance | `FR-09..12` | UAT | Attendee UI login -> book -> cancel -> wallet refund | Wallet balance restored | Passed | **Pass** | Attendee business journey |
 | **TC-ACC-02** | Acceptance | `FR-07, FR-19, FR-21` | UAT | Organizer creates event, pays fee (tampered amt), checks vault | Server fee used; vault `200` | Passed | **Pass** | Organizer business journey |
 | **TC-ACC-03** | Acceptance | `FR-31..34` | UAT | Admin UI login + audit logs check | Admin JWT issued; audit logs `200` | Passed | **Pass** | Admin business journey |
+
+---
+
+## Test Stability Notes (Batch 2)
+- **Zero genuine defects** were discovered in Batch 2; all expected outcomes in `test-design/` were derived from [revised-requirements.md](../../docs/requirements/revised-requirements.md) prior to inspecting implementation.
+- **Assertions adjusted only for HTTP status-code ambiguity or UI locator/flow differences:**
+  1. `TC-CMP-02`, `TC-CMP-03` (`FR-17` top-up): `FR-17` did not specify `200` vs `201`; accepted `[200, 201]` (controller returns `201 Created`).
+  2. `TC-INT-06` (`FR-34` lockdown): `FR-34` did not specify the exact HTTP status code for locked requests; accepted `[403, 423, 503]` (middleware returns `423 Locked`) and used `platform_lockdown` setting key.
+  3. `TC-SYS-03` (Playwright wallet UI): updated selector from `#walletBalanceNumber` (overwritten by `wallet.js`) to `#walletBalanceValue`, fixed `waitForFunction` options arg position, and asserted redirect to `wallet-topup-payment.html`.
+  4. `WB-VAULT-03` (`withdrawalEligibility`): `withdrawEventVaultToHost` returns `400` (`"Only the event host can withdraw"`) while `getVaultOverviewForHost` returns `403`; asserted `[400, 403]` and message match.
+

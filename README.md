@@ -1,152 +1,63 @@
-نظام إدارة الفعاليات - Full Stack Event Management Application
+# Elshaboury Events — CSC411 Software Verification & Validation Project
 
-## 📋 المتطلبات (Requirements)
+**System Under Test (SUT):** Elshaboury Events (AI Event Management & Ticket Booking Platform)  
+**SUT Version:** `1.0.0`  
+**Course:** CSC411 — Software Verification and Validation (Term Project: Testing a Real System End to End)
 
-- Node.js (v14 أو أحدث)
-- npm أو yarn
+---
 
-## 🚀 خطوات التشغيل (Setup Instructions)
+## 1. Team Members & Contributions
+| Student Name | Student ID | Primary Responsibilities |
+|---|---|---|
+| **Mohamed Abdelaty** | `320230191` | Test Plan, Risk Register, Black-Box Design (Checkout/Wallet/Vault), White-Box Coverage, Component & Integration Tests |
+| **Mohamed Emad** | `320230165` | Environment & DB Seed/Reset Automation, Static Analysis (ESLint + FR Review), Locust Performance Testing, GitHub Actions CI/CD |
+| **Omar Mohamed** | `320230162` | System & Acceptance Tests (Playwright), Real-Time Chat (`socket.io-client`), TDD/ATDD/BDD Cancellation Policy, Defect Tracking & Completion Report |
 
-### 1. تثبيت المكتبات (Install Dependencies)
+---
 
-من مجلد المشروع:
+## 2. Dependencies & Prerequisites
+- **Node.js:** `v22.x` (`v22.23.2` verified) & **npm** (`10.9.8` verified)
+- **Database:** MySQL 8+ or MariaDB 10.4+ (local XAMPP `10.4.32-MariaDB` on `127.0.0.1:3306` verified)
+- **Python:** `3.13.x` with `locust 2.47.0` (for local performance tests)
+- **Test/Lint Packages (root `devDependencies`):** `eslint`, `jest`, `supertest`, `socket.io-client`, `@cucumber/cucumber`
 
+---
+
+## 3. Local Setup & Isolated Test Database
+
+### 3.1 Install Dependencies
 ```bash
-npm install
+npm run install:all
 ```
 
-أو يدوياً:
+### 3.2 Configure Environment
+Ensure `backend/.env` or `backend/project.env` points to your local MySQL/MariaDB instance. Tests automatically target the isolated schema `event_registration_test_db` (never `event_registration_db`).
 
+### 3.3 Reset & Seed Isolated Test Database
 ```bash
-cd backend
-npm install
-cd ../frontend
-npm install
+npm run db:reset
 ```
+This drops/recreates `event_registration_test_db`, applies `database/init.sql` and `database/create-all-tables.sql` (normalizing `expires_at TIMESTAMP NOT NULL` to `DATETIME NOT NULL` for MariaDB 10.4 compatibility), runs backend `setupDatabase`, `setupAdminDatabase`, and migrations, and seeds deterministic test users (`organizer@test.local`, `attendee@test.local`) and a sample approved event.
 
-### 2. إعداد قاعدة البيانات (Database Setup)
-
-#### أ. شغّل MySQL وأنشئ قاعدة البيانات:
-
-```sql
-CREATE DATABASE events_db;
+### 3.4 Start the SUT Locally
+```powershell
+$env:DB_HOST="127.0.0.1"; $env:DB_NAME="event_registration_test_db"; $env:PORT="5000"; npm start
 ```
+Verify health endpoint: `GET http://127.0.0.1:5000/api/health` → `{"status":"OK","message":"Server is running"}`.
 
-#### ب. نفّذ ملفات الجداول (إن وُجدت):
+---
 
-```bash
-mysql -u root -p events_db < database/init.sql
-```
+## 4. Verification Commands
+- **Static Analysis (ESLint):** `npm run lint`
+- **Functional Test Suite (Batch 2+):** `npm test`
+- **Database Reset & Seed:** `npm run db:reset`
 
-### 3. إعداد متغيرات البيئة (Environment Setup)
+---
 
-انسخ ملف المثال وعدّل القيم:
-
-```bash
-cd backend
-copy project.env.example project.env
-```
-
-(في Linux/Mac: `cp project.env.example project.env`)
-
-عدّل `project.env` بالقيم الصحيحة:
-
-| المتغير | الوصف |
-|---------|-------|
-| PORT | منفذ السيرفر (مثلاً 3000) |
-| DB_HOST | عنوان MySQL (localhost) |
-| DB_USER | مستخدم MySQL |
-| DB_PASSWORD | كلمة مرور MySQL |
-| DB_NAME | اسم قاعدة البيانات |
-| CORS_ORIGIN | عنوان الـ frontend (مثلاً http://localhost:5500) |
-| JWT_SECRET | مفتاح JWT (غيّره في الإنتاج!) |
-| JWT_EXPIRE | مدة صلاحية التوكن (مثلاً 7d) |
-
-### 4. تشغيل الـ Backend
-
-```bash
-cd backend
-npm start
-```
-
-أو للإنتاج:
-
-```bash
-npm run dev
-```
-
-السيرفر سيعمل على: `http://localhost:3000`
-
-### 5. تشغيل الـ Frontend
-
-الـ backend يقدّم ملفات الـ frontend تلقائياً من `frontend/`.
-
-- افتح: `http://localhost:3000` أو `http://localhost:3000/html/signin.html`
-- أو استخدم Live Server على `frontend/` ثم ضبط `CORS_ORIGIN` في `project.env`
-
-## 📁 هيكل المشروع (Project Structure) – MVC
-
-```text
-.
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── project.env.example
-│   ├── project.env           # (انشئه من project.env.example)
-│   └── server.js
-├── database/
-├── frontend/
-│   ├── css/
-│   ├── html/
-│   ├── js/
-│   └── public/
-└── README.md
-```
-
-## 🔐 الأمان (Security)
-
-- **كلمات المرور**: مُهاشة باستخدام bcrypt قبل الحفظ.
-- **API**: المحميات تتطلب JWT عبر `Authorization: Bearer <token>`.
-- **JWT_SECRET**: في الإنتاج، غيّر القيمة الافتراضية لمفتاح قوي في `project.env`.
-
-## أهم المسارات (Key Endpoints)
-
-- `POST /api/Account/register` - تسجيل مستخدم جديد
-- `POST /api/Account/login` - تسجيل الدخول
-- `GET /api/Account/verify` - التحقق من التوكن (يتطلب auth)
-- `GET /api/Account/checkusername?username=xxx` - التحقق من اسم المستخدم
-- `GET /api/Account/checkemail?email=xxx` - التحقق من البريد
-
-- `GET /api/Events` - قائمة الفعاليات
-- `GET /api/Events/:id` - تفاصيل فعالية
-- `POST /api/Events` - إنشاء فعالية (يتطلب auth)
-
-- `GET /api/health` - التحقق من حالة السيرفر
-
-## ⚙️ تكوين رابط الـ API (Production)
-
-للتشغيل على سيرفر آخر، غيّر رابط الـ API من الواجهة بإحدى الطريقتين:
-1. أضف قبل تحميل الصفحة: `<script>window.API_BASE_URL = 'https://api.example.com/api';</script>`
-2. أو أضف meta tag: `<meta name="api-base-url" content="https://api.example.com/api">`
-
-## ⚠️ ملاحظات مهمة
-
-1. شغّل MySQL قبل تشغيل السيرفر.
-2. غيّر `DB_PASSWORD` و `JWT_SECRET` في `project.env`.
-3. إذا استخدمت Live Server لـ frontend منفصل، عدّل `CORS_ORIGIN`.
-
-## 🐛 حل المشاكل (Troubleshooting)
-
-### خطأ في الاتصال بقاعدة البيانات
-- تأكد من تشغيل MySQL.
-- تحقق من `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` في `project.env`.
-- تأكد من وجود قاعدة البيانات.
-
-### خطأ CORS
-- عدّل `CORS_ORIGIN` في `project.env` ليطابق عنوان الـ frontend (مثلاً `http://127.0.0.1:5500`).
-
-### مشكلة المنفذ مستخدم
-- غيّر `PORT` في `project.env` أو أوقف التطبيق الآخر الذي يستخدم نفس المنفذ.
+## 5. Repository Structure
+- `docs/{plan,risks,requirements,architecture,review,static-analysis,defense}/` — Planning, risk, requirements, architecture, review, ESLint report, and defense kit
+- `test-design/{ep-bva,decision-table,state-model,test-cases,traceability}/` — Black-box designs, test cases, and traceability matrix
+- `tests/{component,integration,system,acceptance,bdd}/` — Automated test suites
+- `evidence/{logs,coverage-initial,coverage-final,performance,defects}/` — Real execution logs, coverage reports, Locust CSVs, and defect evidence
+- `.github/workflows/` — CI pipeline configuration
+- `reflections/` — Individual student reflections

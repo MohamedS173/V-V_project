@@ -28,12 +28,20 @@ function prepareSql(filePath, targetDb) {
 }
 
 async function resetAndSeed() {
-  const conn = await mysql.createConnection({
-    host: DB_HOST,
-    user: DB_USER,
-    password: DB_PASSWORD,
-    multipleStatements: true
-  });
+  let conn;
+  try {
+    conn = await mysql.createConnection({
+      host: DB_HOST,
+      user: DB_USER,
+      password: DB_PASSWORD,
+      multipleStatements: true
+    });
+  } catch (err) {
+    if (err.code === 'ECONNREFUSED') {
+      console.error(`[db-reset] Cannot connect to MySQL/MariaDB at ${DB_HOST}:3306. Start MySQL/MariaDB on port 3306 (e.g., XAMPP MySQL) and retry.`);
+    }
+    throw err;
+  }
 
   try {
     console.log(`[db-reset] Recreating isolated test schema: ${DB_NAME}`);

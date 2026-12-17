@@ -4,7 +4,8 @@
   "scripts": {
     "start": "cd backend && node server.js",
     "dev": "cd backend && nodemon server.js",
-    "install:all": "npm install && cd backend && npm install",
+    "setup": "node scripts/setup.js",
+    "install:all": "node scripts/setup.js",
     "db:reset": "node scripts/db-reset.js",
     "lint": "node node_modules/eslint/bin/eslint.js backend frontend/js --format stylish",
     "test": "node node_modules/jest/bin/jest.js --runInBand --forceExit",

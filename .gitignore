@@ -4,3 +4,4 @@ backend/node_modules/
 .env
 coverage/
 *.log
+__pycache__/

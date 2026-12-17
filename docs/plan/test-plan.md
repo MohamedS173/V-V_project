@@ -50,6 +50,9 @@
 - **Why This Matters:**
   1. MariaDB 10.4 with `explicit_defaults_for_timestamp=OFF` rejects a second `TIMESTAMP NOT NULL` column without a default (`expires_at TIMESTAMP NOT NULL` in `database/create-all-tables.sql:291`), whereas MySQL 8.0 defaults `explicit_defaults_for_timestamp=ON`. `scripts/db-reset.js` normalizes that column to `DATETIME NOT NULL` so local resets succeed identically.
   2. Minor optimizer, `sql_mode`, and JSON/constraint differences can exist between MariaDB 10.4 and MySQL 8.0; running CI on `mysql:8.0` ensures parity with the proposal's target engine.
+- **Uncommitted SUT Baseline Limitation & Lesson Learned:**
+  - **Limitation:** Initial test evidence (Batches 1–3) was collected against a local working tree containing 18 pre-existing uncommitted SUT files (15 modified, 3 untracked).
+  - **Discovery & Lesson Learned:** The GitHub Actions CI pipeline exposed this drift by failing ESLint on the older committed `venueOwnerEscrowService.js` (`CI-BASE-01`), proving why clean-checkout CI is essential. Resolved by committing the exact pre-existing SUT state in commit `4d31204`.
 
 ### 3.2 Tooling Stack (Aligned with Approved Proposal)
 | Activity | Tool | Purpose |

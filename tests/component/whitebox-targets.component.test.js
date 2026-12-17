@@ -207,4 +207,58 @@ describe('White-Box Tests: withdrawalEligibility & Vault Payout (eventVaultServi
     expect(res.success).toBe(false);
     expect(res.message).toMatch(/no balance/i);
   });
+
+  test('WB-VAULT-07: withdrawEventVaultToHost auto-releases active vault and pays out host (lines 600-664)', async () => {
+    setupDbMock({
+      eventRow: {
+        id: 'ev-1',
+        title: 'Ended Event',
+        organizer_id: 'host-1',
+        lifecycle_status: 'expired',
+        event_date: '2020-01-01 00:00:00'
+      },
+      vaultRow: {
+        id: 'v-1',
+        event_id: 'ev-1',
+        status: 'active',
+        balance: 500,
+        total_collected: 500,
+        total_refunded: 0,
+        total_withdrawn: 0
+      }
+    });
+
+    const res = await withdrawEventVaultToHost({ eventId: 'ev-1', hostId: 'host-1' });
+    expect(res.success).toBe(true);
+    expect(res.amount).toBe(500);
+    expect(mockConnection.commit).toHaveBeenCalled();
+  });
+
+  test('WB-VAULT-08: withdrawEventVaultToHost rejects missing eventId/hostId (line 580)', async () => {
+    setupDbMock({ eventRow: null, vaultRow: null });
+    const res = await withdrawEventVaultToHost({ eventId: '', hostId: '' });
+    expect(res.success).toBe(false);
+    expect(res.status).toBe(400);
+  });
+
+  test('WB-VAULT-09: getVaultOverviewForHost auto-releases active vault and rejects non-owner 403 (lines 496, 507-511)', async () => {
+    setupDbMock({
+      eventRow: {
+        id: 'ev-1',
+        title: 'Ended Event',
+        organizer_id: 'host-1',
+        lifecycle_status: 'expired',
+        event_date: '2020-01-01 00:00:00'
+      },
+      vaultRow: { id: 'v-1', event_id: 'ev-1', status: 'active', balance: 300 }
+    });
+
+    const denied = await getVaultOverviewForHost({ eventId: 'ev-1', hostId: 'other', includeTransactions: false });
+    expect(denied.success).toBe(false);
+    expect(denied.status).toBe(403);
+
+    const ok = await getVaultOverviewForHost({ eventId: 'ev-1', hostId: 'host-1', includeTransactions: false });
+    expect(ok.success).toBe(true);
+    expect(ok.canWithdraw).toBe(true);
+  });
 });

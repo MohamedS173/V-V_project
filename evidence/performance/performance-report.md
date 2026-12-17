@@ -65,3 +65,12 @@
 | **L3 (30 users)** | `31.7` (`32, 30, 33`) | `2.82` | `9800.0 ms` | `0.000%` |
 
 - **Interpretation:** Even with `@task` login removed, `on_start` still fires `30` user logins (`bcryptjs` 10 rounds, `110–156 ms` at 1 user) + `30` admin logins (`bcryptjs` 12 rounds, `355 ms` at 1 user) simultaneously, consuming `~14s` of single-thread pure-JS `bcryptjs` CPU time inside the `15s` window.
+
+---
+
+## 5. Steady-State Note, Limitations & Optional Improvements
+- **Steady-State Note:** In short `15s` runs, the initial `on_start` login burst dominates the measurement window.
+- **Test Environment Limitation:** Locust, the Node.js SUT server, and MariaDB all share one local workstation (CPU contention), and runs were `15s` each.
+- **Optional Improvements (Report Only — Not Implemented):**
+  1. Replace pure-JS `bcryptjs` with native C++ `bcrypt` (or worker-thread hashing) so password verification does not block the Node.js event loop under concurrent login bursts.
+  2. Add rate limiting on `POST /api/auth/login` and `POST /api/Admin/auth/login` to protect against login-burst CPU exhaustion.

@@ -30,9 +30,20 @@
 
 ---
 
-## 3. Root Cause Interpretation
-1. **Zero HTTP/DB Errors (`0.000%`):** Even at 30 concurrent users, the server did not drop or fail requests.
-2. **Throughput Collapse at 30 Users (`20.32 -> 4.67 req/s`) & High p95 (`9433 ms`):**
-   - `POST /api/auth/login` and `/api/Admin/auth/login` run `bcrypt` hashing on Node.js's 4-thread `libuv` pool; 30 simultaneous `on_start` logins saturate CPU/libuv threads.
-   - `backend/config/database.js` uses `connectionLimit: 10`, causing connection queueing when 30 users hit DB-backed endpoints concurrently.
-   - Per integrity rules, pre-defined acceptance criteria were **not** weakened after observing these misses; this bottleneck is logged as an open performance risk/limitation in Batch 4.
+## 3. Performance Analysis & Limitations
+
+### 3.1 L3 (30 Users, Run 1) Per-Endpoint Breakdown
+| Endpoint | Requests | RPS | p95 (ms) | Observation |
+|---|---|---|---|---|
+| `/api/auth/login [init]` | `30` | `2.13` | `8500 ms` | All 30 users hit `bcrypt` on startup |
+| `/api/Admin/auth/login [init]` | `18` | `1.28` | `9500 ms` | 12/30 users did not finish `on_start` within 15s |
+| `GET /api/events` | `4` | `0.28` | `3000 ms` | Starved by startup `bcrypt` + DB pool queue |
+| `GET /api/events/:id/seat-map` | `2` | `0.14` | `3600 ms` | Starved by startup `bcrypt` + DB pool queue |
+| `GET /api/wallet` | `3` | `0.21` | `3000 ms` | Starved by startup `bcrypt` + DB pool queue |
+| `POST /api/auth/login` | `1` | `0.07` | `5600 ms` | Task-level login |
+
+### 3.2 Workload & Bottleneck Analysis
+1. **Does login (`bcrypt`) dominate?** **Yes.** Each `ElshabouryUser` logs in twice in `on_start()` (attendee + admin) and also runs `@task(2) login_user`. At L3 (`30` users, `10/s` spawn), ~60 `bcrypt` verifications fire in the first 3 seconds, saturating Node.js's 4-thread `libuv` pool (`8500–9500 ms` p95) and starving downstream `GET` tasks.
+2. **DB Pool Contention:** `backend/config/database.js` sets `connectionLimit: 10`, which queues concurrent DB queries at 30 users (3× pool size).
+3. **Short-Run (`15s`) & In-Flight Limitation:** Because `--run-time 15s` stops Locust without a grace `--stop-timeout`, in-flight requests still pending at `t=15s` (such as the 12 uncompleted `/api/Admin/auth/login [init]` calls in L3 Run 1) are not counted in completed totals, making L3 throughput appear even lower (`4.67 req/s`). A 60s+ steady-state run after warmup would better isolate steady-state `GET` throughput.
+4. **Zero HTTP/DB Errors (`0.000%`):** No requests failed or timed out; pre-defined acceptance criteria in [docs/performance-criteria.md](../../docs/performance-criteria.md) remain unchanged.

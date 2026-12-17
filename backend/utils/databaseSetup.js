@@ -951,163 +951,6 @@ async function setupDatabase() {
       )
     `);
 
-    await ensureTable('direct_chats', `
-      CREATE TABLE direct_chats (
-        id VARCHAR(36) PRIMARY KEY,
-        venue_booking_id INT NOT NULL,
-        host_user_id VARCHAR(36) NOT NULL,
-        venue_owner_user_id VARCHAR(36) NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE KEY uniq_booking_chat (venue_booking_id),
-        FOREIGN KEY (venue_booking_id) REFERENCES venue_bookings(id) ON DELETE CASCADE,
-        FOREIGN KEY (host_user_id) REFERENCES users(id) ON DELETE CASCADE,
-        FOREIGN KEY (venue_owner_user_id) REFERENCES users(id) ON DELETE CASCADE,
-        INDEX idx_host_user (host_user_id),
-        INDEX idx_owner_user (venue_owner_user_id)
-      )
-    `);
-
-    await ensureTable('direct_chat_messages', `
-      CREATE TABLE direct_chat_messages (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        chat_id VARCHAR(36) NOT NULL,
-        sender_id VARCHAR(36) NOT NULL,
-        message TEXT NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (chat_id) REFERENCES direct_chats(id) ON DELETE CASCADE,
-        FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
-        INDEX idx_direct_chat_created (chat_id, created_at)
-      )
-    `);
-
-    await ensureTable('direct_chat_read_state', `
-      CREATE TABLE direct_chat_read_state (
-        chat_id VARCHAR(36) NOT NULL,
-        user_id VARCHAR(36) NOT NULL,
-        last_read_at TIMESTAMP NULL,
-        PRIMARY KEY (chat_id, user_id),
-        FOREIGN KEY (chat_id) REFERENCES direct_chats(id) ON DELETE CASCADE,
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-      )
-    `);
-
-    await ensureTable('admin_wallet_transactions', `
-      CREATE TABLE admin_wallet_transactions (
-        id VARCHAR(36) PRIMARY KEY,
-        amount DECIMAL(10, 2) NOT NULL,
-        source VARCHAR(50) NOT NULL,
-        event_id VARCHAR(36) NULL,
-        venue_booking_id INT NULL,
-        description VARCHAR(500) NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE SET NULL,
-        FOREIGN KEY (venue_booking_id) REFERENCES venue_bookings(id) ON DELETE SET NULL
-      )
-    `);
-
-
-    await ensureTable('event_waitlist', `
-      CREATE TABLE event_waitlist (
-        id VARCHAR(36) PRIMARY KEY,
-        event_id VARCHAR(36) NOT NULL,
-        user_id VARCHAR(36) NOT NULL,
-        status ENUM('waiting', 'notified', 'joined', 'expired') DEFAULT 'waiting',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        notified_at TIMESTAMP NULL,
-        UNIQUE KEY uniq_event_user_waitlist (event_id, user_id),
-        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-      )
-    `);
-
-    await ensureTable('promo_codes', `
-      CREATE TABLE promo_codes (
-        id VARCHAR(36) PRIMARY KEY,
-        event_id VARCHAR(36) NOT NULL,
-        organizer_id VARCHAR(36) NOT NULL,
-        code VARCHAR(50) NOT NULL,
-        discount_type ENUM('percent', 'fixed') NOT NULL,
-        discount_value DECIMAL(10,2) NOT NULL,
-        max_uses INT DEFAULT NULL,
-        used_count INT DEFAULT 0,
-        expires_at DATETIME NULL,
-        is_active BOOLEAN DEFAULT TRUE,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE KEY uniq_event_code (event_id, code),
-        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
-        FOREIGN KEY (organizer_id) REFERENCES users(id) ON DELETE CASCADE
-      )
-    `);
-
-    await ensureTable('event_checkins', `
-      CREATE TABLE event_checkins (
-        id VARCHAR(36) PRIMARY KEY,
-        event_id VARCHAR(36) NOT NULL,
-        booking_id VARCHAR(36) NOT NULL,
-        checked_in_by VARCHAR(36) NOT NULL,
-        checked_in_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE KEY uniq_booking_checkin (booking_id),
-        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
-        FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
-        FOREIGN KEY (checked_in_by) REFERENCES users(id) ON DELETE CASCADE
-      )
-    `);
-
-    await ensureTable('booking_ticket_checkins', `
-      CREATE TABLE booking_ticket_checkins (
-        id VARCHAR(36) PRIMARY KEY,
-        booking_id VARCHAR(36) NOT NULL,
-        event_id VARCHAR(36) NOT NULL,
-        seat_number INT NOT NULL,
-        ticket_code VARCHAR(64) NOT NULL,
-        checked_in_by VARCHAR(36) NOT NULL,
-        checked_in_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE KEY uniq_booking_seat_checkin (booking_id, seat_number),
-        UNIQUE KEY uniq_ticket_code_checkin (ticket_code),
-        FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
-        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
-        FOREIGN KEY (checked_in_by) REFERENCES users(id) ON DELETE CASCADE,
-        INDEX idx_event (event_id)
-      )
-    `);
-
-    await ensureTable('email_outbox', `
-      CREATE TABLE email_outbox (
-        id VARCHAR(36) PRIMARY KEY,
-        user_id VARCHAR(36) NULL,
-        email_to VARCHAR(255) NOT NULL,
-        subject VARCHAR(255) NOT NULL,
-        body TEXT NOT NULL,
-        status ENUM('queued', 'sent', 'failed') DEFAULT 'queued',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        sent_at TIMESTAMP NULL,
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
-      )
-    `);
-
-    await ensureTable('event_marketing_setups', `
-      CREATE TABLE event_marketing_setups (
-        id VARCHAR(36) PRIMARY KEY,
-        event_id VARCHAR(36) NOT NULL,
-        organizer_id VARCHAR(36) NOT NULL,
-        marketing_budget DECIMAL(12,2) NOT NULL,
-        primary_goal ENUM('profit','brand_awareness','community_building','lead_generation','product_launch') NOT NULL,
-        income_level ENUM('low','medium','high') NOT NULL,
-        audience_interests TEXT NOT NULL,
-        expected_ticket_sales INT NOT NULL,
-        estimated_event_cost DECIMAL(12,2) NOT NULL,
-        instagram_url VARCHAR(255) NULL,
-        facebook_url VARCHAR(255) NULL,
-        is_first_event BOOLEAN NOT NULL,
-        average_previous_attendance INT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        UNIQUE KEY uniq_event_marketing_setup (event_id),
-        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
-        FOREIGN KEY (organizer_id) REFERENCES users(id) ON DELETE CASCADE
-      )
-    `);
-
     await ensureTable('venues', `
       CREATE TABLE venues (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -1292,6 +1135,163 @@ async function setupDatabase() {
            is_featured = COALESCE(is_featured, FALSE)`
     );
 
+    await ensureTable('direct_chats', `
+      CREATE TABLE direct_chats (
+        id VARCHAR(36) PRIMARY KEY,
+        venue_booking_id INT NOT NULL,
+        host_user_id VARCHAR(36) NOT NULL,
+        venue_owner_user_id VARCHAR(36) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_booking_chat (venue_booking_id),
+        FOREIGN KEY (venue_booking_id) REFERENCES venue_bookings(id) ON DELETE CASCADE,
+        FOREIGN KEY (host_user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (venue_owner_user_id) REFERENCES users(id) ON DELETE CASCADE,
+        INDEX idx_host_user (host_user_id),
+        INDEX idx_owner_user (venue_owner_user_id)
+      )
+    `);
+
+    await ensureTable('direct_chat_messages', `
+      CREATE TABLE direct_chat_messages (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        chat_id VARCHAR(36) NOT NULL,
+        sender_id VARCHAR(36) NOT NULL,
+        message TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (chat_id) REFERENCES direct_chats(id) ON DELETE CASCADE,
+        FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+        INDEX idx_direct_chat_created (chat_id, created_at)
+      )
+    `);
+
+    await ensureTable('direct_chat_read_state', `
+      CREATE TABLE direct_chat_read_state (
+        chat_id VARCHAR(36) NOT NULL,
+        user_id VARCHAR(36) NOT NULL,
+        last_read_at TIMESTAMP NULL,
+        PRIMARY KEY (chat_id, user_id),
+        FOREIGN KEY (chat_id) REFERENCES direct_chats(id) ON DELETE CASCADE,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      )
+    `);
+
+    await ensureTable('admin_wallet_transactions', `
+      CREATE TABLE admin_wallet_transactions (
+        id VARCHAR(36) PRIMARY KEY,
+        amount DECIMAL(10, 2) NOT NULL,
+        source VARCHAR(50) NOT NULL,
+        event_id VARCHAR(36) NULL,
+        venue_booking_id INT NULL,
+        description VARCHAR(500) NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE SET NULL,
+        FOREIGN KEY (venue_booking_id) REFERENCES venue_bookings(id) ON DELETE SET NULL
+      )
+    `);
+
+
+    await ensureTable('event_waitlist', `
+      CREATE TABLE event_waitlist (
+        id VARCHAR(36) PRIMARY KEY,
+        event_id VARCHAR(36) NOT NULL,
+        user_id VARCHAR(36) NOT NULL,
+        status ENUM('waiting', 'notified', 'joined', 'expired') DEFAULT 'waiting',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        notified_at TIMESTAMP NULL,
+        UNIQUE KEY uniq_event_user_waitlist (event_id, user_id),
+        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      )
+    `);
+
+    await ensureTable('promo_codes', `
+      CREATE TABLE promo_codes (
+        id VARCHAR(36) PRIMARY KEY,
+        event_id VARCHAR(36) NOT NULL,
+        organizer_id VARCHAR(36) NOT NULL,
+        code VARCHAR(50) NOT NULL,
+        discount_type ENUM('percent', 'fixed') NOT NULL,
+        discount_value DECIMAL(10,2) NOT NULL,
+        max_uses INT DEFAULT NULL,
+        used_count INT DEFAULT 0,
+        expires_at DATETIME NULL,
+        is_active BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_event_code (event_id, code),
+        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+        FOREIGN KEY (organizer_id) REFERENCES users(id) ON DELETE CASCADE
+      )
+    `);
+
+    await ensureTable('event_checkins', `
+      CREATE TABLE event_checkins (
+        id VARCHAR(36) PRIMARY KEY,
+        event_id VARCHAR(36) NOT NULL,
+        booking_id VARCHAR(36) NOT NULL,
+        checked_in_by VARCHAR(36) NOT NULL,
+        checked_in_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_booking_checkin (booking_id),
+        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+        FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
+        FOREIGN KEY (checked_in_by) REFERENCES users(id) ON DELETE CASCADE
+      )
+    `);
+
+    await ensureTable('booking_ticket_checkins', `
+      CREATE TABLE booking_ticket_checkins (
+        id VARCHAR(36) PRIMARY KEY,
+        booking_id VARCHAR(36) NOT NULL,
+        event_id VARCHAR(36) NOT NULL,
+        seat_number INT NOT NULL,
+        ticket_code VARCHAR(64) NOT NULL,
+        checked_in_by VARCHAR(36) NOT NULL,
+        checked_in_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_booking_seat_checkin (booking_id, seat_number),
+        UNIQUE KEY uniq_ticket_code_checkin (ticket_code),
+        FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
+        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+        FOREIGN KEY (checked_in_by) REFERENCES users(id) ON DELETE CASCADE,
+        INDEX idx_event (event_id)
+      )
+    `);
+
+    await ensureTable('email_outbox', `
+      CREATE TABLE email_outbox (
+        id VARCHAR(36) PRIMARY KEY,
+        user_id VARCHAR(36) NULL,
+        email_to VARCHAR(255) NOT NULL,
+        subject VARCHAR(255) NOT NULL,
+        body TEXT NOT NULL,
+        status ENUM('queued', 'sent', 'failed') DEFAULT 'queued',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        sent_at TIMESTAMP NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+      )
+    `);
+
+    await ensureTable('event_marketing_setups', `
+      CREATE TABLE event_marketing_setups (
+        id VARCHAR(36) PRIMARY KEY,
+        event_id VARCHAR(36) NOT NULL,
+        organizer_id VARCHAR(36) NOT NULL,
+        marketing_budget DECIMAL(12,2) NOT NULL,
+        primary_goal ENUM('profit','brand_awareness','community_building','lead_generation','product_launch') NOT NULL,
+        income_level ENUM('low','medium','high') NOT NULL,
+        audience_interests TEXT NOT NULL,
+        expected_ticket_sales INT NOT NULL,
+        estimated_event_cost DECIMAL(12,2) NOT NULL,
+        instagram_url VARCHAR(255) NULL,
+        facebook_url VARCHAR(255) NULL,
+        is_first_event BOOLEAN NOT NULL,
+        average_previous_attendance INT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_event_marketing_setup (event_id),
+        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+        FOREIGN KEY (organizer_id) REFERENCES users(id) ON DELETE CASCADE
+      )
+    `);
+
     await ensureColumn(
       'users',
       'profile_image_url',
@@ -1389,6 +1389,40 @@ async function setupDatabase() {
       "ALTER TABLE events ADD COLUMN payment_status ENUM('unpaid','paid') NOT NULL DEFAULT 'unpaid'"
     );
     await ensureColumn(
+      'payments',
+      'event_id',
+      'ALTER TABLE payments ADD COLUMN event_id VARCHAR(36) NULL AFTER user_id'
+    );
+
+    await ensureColumn('events', 'host_name', 'ALTER TABLE events ADD COLUMN host_name VARCHAR(255) NULL');
+    await ensureColumn('events', 'host_email', 'ALTER TABLE events ADD COLUMN host_email VARCHAR(255) NULL');
+    await ensureColumn('events', 'host_phone', 'ALTER TABLE events ADD COLUMN host_phone VARCHAR(50) NULL');
+    await ensureColumn('events', 'host_organization', 'ALTER TABLE events ADD COLUMN host_organization VARCHAR(255) NULL');
+    await ensureColumn('events', 'oc_name', 'ALTER TABLE events ADD COLUMN oc_name VARCHAR(255) NULL');
+    await ensureColumn('events', 'oc_email', 'ALTER TABLE events ADD COLUMN oc_email VARCHAR(255) NULL');
+    await ensureColumn('events', 'oc_phone', 'ALTER TABLE events ADD COLUMN oc_phone VARCHAR(50) NULL');
+    await ensureColumn('events', 'primary_sponsor', 'ALTER TABLE events ADD COLUMN primary_sponsor VARCHAR(255) NULL');
+    await ensureColumn('events', 'sponsor_packages', 'ALTER TABLE events ADD COLUMN sponsor_packages TEXT NULL');
+    await ensureColumn('events', 'sponsor_contact', 'ALTER TABLE events ADD COLUMN sponsor_contact VARCHAR(255) NULL');
+    await ensureColumn('events', 'lead_speaker', 'ALTER TABLE events ADD COLUMN lead_speaker VARCHAR(255) NULL');
+    await ensureColumn('events', 'speaker_topic', 'ALTER TABLE events ADD COLUMN speaker_topic VARCHAR(255) NULL');
+    await ensureColumn('events', 'speaker_bio', 'ALTER TABLE events ADD COLUMN speaker_bio TEXT NULL');
+    await ensureColumn('events', 'price_standard', 'ALTER TABLE events ADD COLUMN price_standard DECIMAL(10,2) NULL');
+    await ensureColumn('events', 'price_special', 'ALTER TABLE events ADD COLUMN price_special DECIMAL(10,2) NULL');
+    await ensureColumn('events', 'price_vip', 'ALTER TABLE events ADD COLUMN price_vip DECIMAL(10,2) NULL');
+    await ensureColumn('events', 'pricing_notes', 'ALTER TABLE events ADD COLUMN pricing_notes TEXT NULL');
+    await ensureColumn('events', 'logistics', 'ALTER TABLE events ADD COLUMN logistics TEXT NULL');
+    await ensureColumn('events', 'image_url', 'ALTER TABLE events ADD COLUMN image_url VARCHAR(255) NULL');
+    await ensureColumn('events', 'location_type', "ALTER TABLE events ADD COLUMN location_type VARCHAR(50) DEFAULT 'physical'");
+    await ensureColumn('events', 'governorate', 'ALTER TABLE events ADD COLUMN governorate VARCHAR(100) NULL');
+    await ensureColumn('events', 'latitude', 'ALTER TABLE events ADD COLUMN latitude DECIMAL(10,8) NULL');
+    await ensureColumn('events', 'longitude', 'ALTER TABLE events ADD COLUMN longitude DECIMAL(11,8) NULL');
+    await ensureColumn('events', 'registration_deadline', 'ALTER TABLE events ADD COLUMN registration_deadline DATETIME NULL');
+    await ensureColumn('events', 'age_restriction', 'ALTER TABLE events ADD COLUMN age_restriction VARCHAR(50) NULL');
+    await ensureColumn('events', 'terms_conditions', 'ALTER TABLE events ADD COLUMN terms_conditions TEXT NULL');
+    await ensureColumn('events', 'event_agenda', 'ALTER TABLE events ADD COLUMN event_agenda TEXT NULL');
+
+    await ensureColumn(
       'events',
       'expired_at',
       'ALTER TABLE events ADD COLUMN expired_at DATETIME NULL'
@@ -1432,6 +1466,11 @@ async function setupDatabase() {
        )`
     );
 
+    await ensureColumn(
+      'bookings',
+      'ticket_type',
+      "ALTER TABLE bookings ADD COLUMN ticket_type VARCHAR(50) DEFAULT 'Standard'"
+    );
     await ensureColumn(
       'bookings',
       'seat_numbers',
@@ -1499,7 +1538,19 @@ async function setupDatabase() {
     await ensureColumn(
       'users',
       'role',
-      "ALTER TABLE users ADD COLUMN role ENUM('user','venue_owner') NOT NULL DEFAULT 'user'"
+      "ALTER TABLE users ADD COLUMN role ENUM('attendee','organizer','admin','user','venue_owner') NOT NULL DEFAULT 'user'"
+    );
+    await ensureEnumValue(
+      'users',
+      'role',
+      'venue_owner',
+      "ALTER TABLE users MODIFY COLUMN role ENUM('attendee','organizer','admin','user','venue_owner') NOT NULL DEFAULT 'user'"
+    );
+    await ensureEnumValue(
+      'users',
+      'role',
+      'user',
+      "ALTER TABLE users MODIFY COLUMN role ENUM('attendee','organizer','admin','user','venue_owner') NOT NULL DEFAULT 'user'"
     );
     // users: add frozen_balance for escrow display
     await ensureColumn(

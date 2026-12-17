@@ -94,7 +94,8 @@
     activeAmenities: [],
     didLoadVenueCatalog: false,
     featuredAutoScrollDirection: 1,
-    featuredAutoScrollTimer: null
+    featuredAutoScrollTimer: null,
+    platformFeeSettings: { type: 'fixed', value: 500, fallback: 200 }
   };
 
   const form = document.getElementById('createEventForm');
@@ -378,11 +379,21 @@
     return GOVERNORATE_ALIASES[cleaned.toLowerCase()] || cleaned;
   }
 
-  function listingFee(totalSeats) {
-    const seats = Math.max(0, Number(totalSeats || 0));
-    if (seats <= 500) return { tier: 'Small', fee: 5000 };
-    if (seats <= 1000) return { tier: 'Medium', fee: 8000 };
-    return { tier: 'Large', fee: 12000 };
+  function calculateActivePlatformFee() {
+    const settings = state.platformFeeSettings || { type: 'fixed', value: 500, fallback: 200 };
+    const currentVenueType = state.venueType || 'host_owned';
+    const venueFee = currentVenueType === 'platform_booked' && state.selectedVenue
+      ? Number(state.selectedVenue.pricePerDay || 0)
+      : 0;
+
+    if (settings.type === 'percentage') {
+      if (currentVenueType === 'platform_booked' && venueFee > 0) {
+        return Math.round(venueFee * (Number(settings.value) / 100) * 100) / 100;
+      }
+      return Number(settings.fallback) || 0;
+    } else {
+      return Number(settings.value) || 0;
+    }
   }
 
   function seatTotals() {
@@ -398,14 +409,22 @@
 
   function updateCapacityUI() {
     const totals = seatTotals();
-    const fee = listingFee(totals.total);
+    const fee = calculateActivePlatformFee();
     const unit = state.venueType === 'online' ? 'attendees' : 'seats';
     totalCapacityPreview.textContent = `${totals.total.toLocaleString('en-US')} total ${unit}`;
-    totalCapacityMeta.textContent = totals.total > 0
-      ? `Listing fee tier: ${fee.tier} · ${money(fee.fee)}`
-      : state.venueType === 'online'
-        ? 'Add attendee capacity to calculate capacity and listing fee.'
-        : 'Add seat quantities to calculate capacity and listing fee.';
+    
+    const settings = state.platformFeeSettings || { type: 'fixed', value: 500, fallback: 200 };
+    if (settings.type === 'percentage') {
+      if (state.venueType === 'platform_booked') {
+        totalCapacityMeta.textContent = state.selectedVenue
+          ? `Platform fee: ${settings.value}% of Venue Fee · ${money(fee)}`
+          : `Platform fee: ${settings.value}% of Venue Fee (select venue to calculate)`;
+      } else {
+        totalCapacityMeta.textContent = `Platform fee: ${money(fee)} (flat fallback fee)`;
+      }
+    } else {
+      totalCapacityMeta.textContent = `Platform fee: ${money(fee)} (fixed rate)`;
+    }
   }
 
   function sectionsForStep(step) {
@@ -1492,7 +1511,7 @@
     const totals = seatTotals();
     const currentVenueType = state.venueType || 'host_owned';
     const currentVenue = state.selectedVenue;
-    const listing = listingFee(totals.total);
+    const listingFeeVal = calculateActivePlatformFee();
     const venueFee = currentVenueType === 'platform_booked' && currentVenue
       ? Number(currentVenue.pricePerDay || 0)
       : 0;
@@ -1549,9 +1568,9 @@
       hostPhone: document.getElementById('host-phone').value.trim(),
       hostOrganization: document.getElementById('host-organization').value.trim(),
       aiMarketingRequested: true,
-      listingFee: listing.fee,
+      listingFee: listingFeeVal,
       venueFee,
-      totalDueNow: listing.fee + venueFee
+      totalDueNow: listingFeeVal + venueFee
     };
   }
 
@@ -1969,6 +1988,18 @@
   });
   window.addEventListener('resize', updateFeaturedRailUI);
 
+  async function fetchPlatformFeeSettings() {
+    try {
+      const data = await apiJson('/Events/platform-fee-settings', { method: 'GET' });
+      if (data.success && data.settings) {
+        state.platformFeeSettings = data.settings;
+        updateCapacityUI();
+      }
+    } catch (err) {
+      console.warn('Could not fetch platform fee settings, using defaults:', err);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
     bindMenu();
     initMap();
@@ -1986,6 +2017,7 @@
     startFeaturedAutoScroll();
     await loadFeaturedVenues();
     await refreshVenueSuggestions();
+    await fetchPlatformFeeSettings();
   });
 })();
 

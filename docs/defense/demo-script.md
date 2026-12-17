@@ -1,8 +1,9 @@
 # Live Defense Demo Script (~7 Minutes)
 
 ## Pre-Flight Check (Before Entering Room)
-1. Ensure XAMPP MySQL/MariaDB is running on `127.0.0.1:3306`.
-2. Open a PowerShell terminal in `D:\1-E-just\4th\V&V\project\EVENTS_back version`.
+1. Ensure XAMPP MySQL/MariaDB is **running** on `127.0.0.1:3306`.
+2. On a fresh clone, run `npm run setup` first (installs root + `backend/` dependencies via `npm ci`).
+3. Open a PowerShell terminal in the repository root.
 
 ---
 

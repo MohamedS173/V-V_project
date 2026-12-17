@@ -19,23 +19,25 @@
 
 ## 2. Dependencies & Prerequisites
 - **Node.js:** `v22.x` (`v22.23.2` verified) & **npm** (`10.9.8` verified)
-- **Database:** MySQL 8+ or MariaDB 10.4+ (local XAMPP `10.4.32-MariaDB` on `127.0.0.1:3306` verified)
-- **Python:** `3.13.x` with `locust 2.47.0` (for local performance tests)
-- **Test/Lint Packages (root `devDependencies`):** `eslint`, `jest`, `supertest`, `socket.io-client`, `@cucumber/cucumber`
+- **Database (MUST BE RUNNING):** MySQL 8+ or MariaDB 10.4+ (e.g., **XAMPP MySQL started**) listening on **`127.0.0.1:3306`**
+- **Python:** `3.13.x` with `locust 2.47.0` (only for local performance tests)
+- **Test/Lint Packages (root `devDependencies`):** `eslint`, `jest`, `supertest`, `socket.io-client`, `playwright`, `@cucumber/cucumber`
 
 ---
 
-## 3. Local Setup & Isolated Test Database
+## 3. Clean-Clone Setup & Isolated Test Database
 
-### 3.1 Install Dependencies
+### 3.1 One-Command Dependency Setup (Root + Backend)
 ```bash
-npm run install:all
+npm run setup
 ```
+This runs `npm ci` at both the repository root (test/lint tools) and `backend/` (SUT runtime dependencies such as `uuid`, `mysql2`, `bcryptjs`), cross-platform and safe with `&` in Windows paths.
 
-### 3.2 Configure Environment
-Ensure `backend/.env` or `backend/project.env` points to your local MySQL/MariaDB instance. Tests automatically target the isolated schema `event_registration_test_db` (never `event_registration_db`).
+### 3.2 Configure Environment (Optional)
+See [`.env.example`](.env.example) for safe test defaults (`DB_HOST=127.0.0.1`, `DB_USER=root`, `DB_PASSWORD=`, `DB_NAME=event_registration_test_db`). Tests automatically target the isolated schema `event_registration_test_db` (never `event_registration_db`).
 
 ### 3.3 Reset & Seed Isolated Test Database
+Ensure MySQL/MariaDB is **running on port 3306**, then run:
 ```bash
 npm run db:reset
 ```

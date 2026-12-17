@@ -64,3 +64,5 @@
     Scanned `git ls-files` and `git log` for `sk-`, `OPENAI_API_KEY`, `JWT_SECRET`, `DB_PASSWORD`, verified `.env` is in `.gitignore`, and used safe dummy secrets in `ci.yml`.
 32. **Why did all 44 V&V commits appear under one Git author?**  
     Work was done on one paired workstation (`Mohamed Emad`); individual contributions are transparently documented in `README.md`, `docs/defense/team-split.md`, and `reflections/`.
+33. **What did your clean-clone verification catch and how did you fix it?**  
+    Testing a fresh `git clone` caught two setup issues: (1) root `npm install` did not install `backend/` dependencies (and `package-lock.json` lacked `playwright`), fixed via cross-platform `npm run setup` (`scripts/setup.js`) and lockfile sync (`d15b0ba`); (2) without local `.env`, `db-reset.js` seeded admin with `Admin@12345` while tests used `123456`, fixed by defaulting `DEFAULT_ADMIN_PASSWORD` in `db-reset.js` (`a3d6581`). Re-running on a fresh clone passed `55/55` Jest tests and `4/4` BDD scenarios.

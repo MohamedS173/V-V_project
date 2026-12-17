@@ -44,6 +44,13 @@
 - **Database:** Local XAMPP MariaDB `10.4.32` (MySQL-compatible) on `127.0.0.1:3306`, isolated schema `event_registration_test_db` reset via `node scripts/db-reset.js`
 - **Python:** `3.13.9` with `locust 2.47.0`
 
+#### Environment Deviations
+- **Local DB vs. Proposal:** The approved proposal specified **MySQL 8+**, whereas the local workstation runs **MariaDB 10.4.32 (XAMPP)**.
+- **CI Alignment:** GitHub Actions CI will run against an official **`mysql:8.0`** service container (`ubuntu-latest`).
+- **Why This Matters:**
+  1. MariaDB 10.4 with `explicit_defaults_for_timestamp=OFF` rejects a second `TIMESTAMP NOT NULL` column without a default (`expires_at TIMESTAMP NOT NULL` in `database/create-all-tables.sql:291`), whereas MySQL 8.0 defaults `explicit_defaults_for_timestamp=ON`. `scripts/db-reset.js` normalizes that column to `DATETIME NOT NULL` so local resets succeed identically.
+  2. Minor optimizer, `sql_mode`, and JSON/constraint differences can exist between MariaDB 10.4 and MySQL 8.0; running CI on `mysql:8.0` ensures parity with the proposal's target engine.
+
 ### 3.2 Tooling Stack (Aligned with Approved Proposal)
 | Activity | Tool | Purpose |
 |---|---|---|

@@ -9,9 +9,9 @@
 
 | Defect ID | Req / Test Ref | Environment | Steps to Reproduce | Expected Result | Actual Result | Severity | Status | Evidence |
 |---|---|---|---|---|---|---|---|---|
-| **DEF-01** | `FR-02`, `FR-05`, `FR-17`, `FR-31` / Locust L2 & L3 | Windows 11, Node `v22.23.2`, MariaDB `10.4.32`, `PORT=5056` | Run `python scripts/run_locust_suite.py` at 10 users (`L2`) and 30 users (`L3`) for `15s` against `127.0.0.1:5056`. | Aggregate `p95 <= 400ms` (L2) and `<= 800ms` (L3); `GET /api/wallet` `p95 <= 350ms`; throughput scales from L2 to L3. | L2 `p95 = 1633.3ms` (`GET /api/wallet = 860ms`); L3 `p95 = 9433.3ms`, throughput collapses `20.32 -> 4.67 req/s`. | **High** | **Under Investigation (Root Cause Evidence Pending)** | [performance-report.md](../performance/performance-report.md), [summary.json](../performance/summary.json) |
+| **DEF-01** | `FR-02`, `FR-05`, `FR-17`, `FR-31` / Locust L2 & L3 | Windows 11, Node `v22.23.2`, MariaDB `10.4.32`, `PORT=5056` | Run `python scripts/run_locust_suite.py` at 10 users (`L2`) and 30 users (`L3`) for `15s` against `127.0.0.1:5056`. | Aggregate `p95 <= 400ms` (L2) and `<= 800ms` (L3); `GET /api/wallet` `p95 <= 350ms`; throughput scales from L2 to L3. | L2 `p95 = 1633.3ms` (`GET /api/wallet = 860ms`); L3 `p95 = 9433.3ms`, throughput collapses `20.32 -> 4.67 req/s`. | **High (Design Tradeoff / Workload Artifact)** | **Root Cause Verified (Awaiting Decision)** | [performance-report.md](../performance/performance-report.md), [v2_summary.json](../performance/v2_summary.json) |
 
-*(Note: Zero functional defects were found in Batches 2–3 across all 55 automated Jest tests and 4 Cucumber BDD scenarios.)*
+*(Note: Zero functional defects were found in Batches 2–3 across all 55 automated Jest tests and 4 Cucumber BDD scenarios. Root cause evidence for `DEF-01`: `bcryptjs` pure-JS hashing (`10` rounds user = `110–156ms`, `12` rounds admin = `355ms` at 1 user) blocks the single Node.js thread during simultaneous `on_start` logins; L3 catalog+seat-map without login achieved `78.1 req/s` and `13.0ms` p95, proving `connectionLimit: 10` is not the bottleneck. Single-machine CPU contention also applies.)*
 
 ---
 

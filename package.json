@@ -7,7 +7,8 @@
     "install:all": "npm install && cd backend && npm install",
     "db:reset": "node scripts/db-reset.js",
     "lint": "node node_modules/eslint/bin/eslint.js backend frontend/js --format stylish",
-    "test": "node node_modules/jest/bin/jest.js --runInBand --forceExit"
+    "test": "node node_modules/jest/bin/jest.js --runInBand --forceExit",
+    "test:bdd": "node node_modules/@cucumber/cucumber/bin/cucumber.js tests/bdd/refund_policy.feature --require tests/bdd/step_definitions"
   },
   "dependencies": {
     "body-parser": "^1.20.2",

@@ -1,0 +1,504 @@
+{
+  "summary": {
+    "1": {
+      "runs": 3,
+      "avg_requests": 43.3,
+      "avg_rps": 3.23,
+      "avg_p95_ms": 130.0,
+      "avg_error_rate_pct": 0.0
+    },
+    "10": {
+      "runs": 3,
+      "avg_requests": 284.0,
+      "avg_rps": 20.32,
+      "avg_p95_ms": 1633.3,
+      "avg_error_rate_pct": 0.0
+    },
+    "30": {
+      "runs": 3,
+      "avg_requests": 65.7,
+      "avg_rps": 4.67,
+      "avg_p95_ms": 9433.3,
+      "avg_error_rate_pct": 0.0
+    }
+  },
+  "runs": [
+    {
+      "users": 1,
+      "run": 1,
+      "requests": 41,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 3.24,
+      "p50_ms": 7.0,
+      "p95_ms": 130.0,
+      "p99_ms": 350.0,
+      "endpoints": {
+        "/api/Admin/auth/login [init]": {
+          "requests": 1,
+          "failures": 0,
+          "rps": 0.08,
+          "p95_ms": 350.0
+        },
+        "/api/auth/login [init]": {
+          "requests": 1,
+          "failures": 0,
+          "rps": 0.08,
+          "p95_ms": 160.0
+        },
+        "GET /api/Admin/reports/revenue": {
+          "requests": 7,
+          "failures": 0,
+          "rps": 0.55,
+          "p95_ms": 19.0
+        },
+        "GET /api/events": {
+          "requests": 13,
+          "failures": 0,
+          "rps": 1.03,
+          "p95_ms": 11.0
+        },
+        "GET /api/events/:id/seat-map": {
+          "requests": 9,
+          "failures": 0,
+          "rps": 0.71,
+          "p95_ms": 15.0
+        },
+        "GET /api/wallet": {
+          "requests": 7,
+          "failures": 0,
+          "rps": 0.55,
+          "p95_ms": 10.0
+        },
+        "POST /api/auth/login": {
+          "requests": 3,
+          "failures": 0,
+          "rps": 0.24,
+          "p95_ms": 130.0
+        }
+      }
+    },
+    {
+      "users": 1,
+      "run": 2,
+      "requests": 47,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 3.39,
+      "p50_ms": 8.0,
+      "p95_ms": 120.0,
+      "p99_ms": 370.0,
+      "endpoints": {
+        "/api/Admin/auth/login [init]": {
+          "requests": 1,
+          "failures": 0,
+          "rps": 0.07,
+          "p95_ms": 370.0
+        },
+        "/api/auth/login [init]": {
+          "requests": 1,
+          "failures": 0,
+          "rps": 0.07,
+          "p95_ms": 100.0
+        },
+        "GET /api/Admin/reports/revenue": {
+          "requests": 9,
+          "failures": 0,
+          "rps": 0.65,
+          "p95_ms": 26.0
+        },
+        "GET /api/events": {
+          "requests": 12,
+          "failures": 0,
+          "rps": 0.86,
+          "p95_ms": 10.0
+        },
+        "GET /api/events/:id/seat-map": {
+          "requests": 8,
+          "failures": 0,
+          "rps": 0.58,
+          "p95_ms": 9.0
+        },
+        "GET /api/wallet": {
+          "requests": 9,
+          "failures": 0,
+          "rps": 0.65,
+          "p95_ms": 10.0
+        },
+        "POST /api/auth/login": {
+          "requests": 7,
+          "failures": 0,
+          "rps": 0.5,
+          "p95_ms": 140.0
+        }
+      }
+    },
+    {
+      "users": 1,
+      "run": 3,
+      "requests": 42,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 3.05,
+      "p50_ms": 9.0,
+      "p95_ms": 140.0,
+      "p99_ms": 690.0,
+      "endpoints": {
+        "/api/Admin/auth/login [init]": {
+          "requests": 1,
+          "failures": 0,
+          "rps": 0.07,
+          "p95_ms": 690.0
+        },
+        "/api/auth/login [init]": {
+          "requests": 1,
+          "failures": 0,
+          "rps": 0.07,
+          "p95_ms": 99.0
+        },
+        "GET /api/Admin/reports/revenue": {
+          "requests": 7,
+          "failures": 0,
+          "rps": 0.51,
+          "p95_ms": 21.0
+        },
+        "GET /api/events": {
+          "requests": 8,
+          "failures": 0,
+          "rps": 0.58,
+          "p95_ms": 13.0
+        },
+        "GET /api/events/:id/seat-map": {
+          "requests": 9,
+          "failures": 0,
+          "rps": 0.65,
+          "p95_ms": 9.0
+        },
+        "GET /api/wallet": {
+          "requests": 7,
+          "failures": 0,
+          "rps": 0.51,
+          "p95_ms": 8.0
+        },
+        "POST /api/auth/login": {
+          "requests": 9,
+          "failures": 0,
+          "rps": 0.65,
+          "p95_ms": 140.0
+        }
+      }
+    },
+    {
+      "users": 10,
+      "run": 1,
+      "requests": 283,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 20.14,
+      "p50_ms": 17.0,
+      "p95_ms": 1400.0,
+      "p99_ms": 2600.0,
+      "endpoints": {
+        "/api/Admin/auth/login [init]": {
+          "requests": 10,
+          "failures": 0,
+          "rps": 0.71,
+          "p95_ms": 2800.0
+        },
+        "/api/auth/login [init]": {
+          "requests": 10,
+          "failures": 0,
+          "rps": 0.71,
+          "p95_ms": 2200.0
+        },
+        "GET /api/Admin/reports/revenue": {
+          "requests": 42,
+          "failures": 0,
+          "rps": 2.99,
+          "p95_ms": 520.0
+        },
+        "GET /api/events": {
+          "requests": 78,
+          "failures": 0,
+          "rps": 5.55,
+          "p95_ms": 260.0
+        },
+        "GET /api/events/:id/seat-map": {
+          "requests": 63,
+          "failures": 0,
+          "rps": 4.48,
+          "p95_ms": 170.0
+        },
+        "GET /api/wallet": {
+          "requests": 42,
+          "failures": 0,
+          "rps": 2.99,
+          "p95_ms": 860.0
+        },
+        "POST /api/auth/login": {
+          "requests": 38,
+          "failures": 0,
+          "rps": 2.7,
+          "p95_ms": 340.0
+        }
+      }
+    },
+    {
+      "users": 10,
+      "run": 2,
+      "requests": 281,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 20.03,
+      "p50_ms": 17.0,
+      "p95_ms": 1800.0,
+      "p99_ms": 3300.0,
+      "endpoints": {
+        "/api/Admin/auth/login [init]": {
+          "requests": 10,
+          "failures": 0,
+          "rps": 0.71,
+          "p95_ms": 3600.0
+        },
+        "/api/auth/login [init]": {
+          "requests": 10,
+          "failures": 0,
+          "rps": 0.71,
+          "p95_ms": 1800.0
+        },
+        "GET /api/Admin/reports/revenue": {
+          "requests": 40,
+          "failures": 0,
+          "rps": 2.85,
+          "p95_ms": 200.0
+        },
+        "GET /api/events": {
+          "requests": 80,
+          "failures": 0,
+          "rps": 5.7,
+          "p95_ms": 230.0
+        },
+        "GET /api/events/:id/seat-map": {
+          "requests": 58,
+          "failures": 0,
+          "rps": 4.13,
+          "p95_ms": 190.0
+        },
+        "GET /api/wallet": {
+          "requests": 43,
+          "failures": 0,
+          "rps": 3.07,
+          "p95_ms": 130.0
+        },
+        "POST /api/auth/login": {
+          "requests": 40,
+          "failures": 0,
+          "rps": 2.85,
+          "p95_ms": 670.0
+        }
+      }
+    },
+    {
+      "users": 10,
+      "run": 3,
+      "requests": 288,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 20.78,
+      "p50_ms": 13.0,
+      "p95_ms": 1700.0,
+      "p99_ms": 2400.0,
+      "endpoints": {
+        "/api/Admin/auth/login [init]": {
+          "requests": 10,
+          "failures": 0,
+          "rps": 0.72,
+          "p95_ms": 2900.0
+        },
+        "/api/auth/login [init]": {
+          "requests": 10,
+          "failures": 0,
+          "rps": 0.72,
+          "p95_ms": 1700.0
+        },
+        "GET /api/Admin/reports/revenue": {
+          "requests": 45,
+          "failures": 0,
+          "rps": 3.25,
+          "p95_ms": 20.0
+        },
+        "GET /api/events": {
+          "requests": 80,
+          "failures": 0,
+          "rps": 5.77,
+          "p95_ms": 280.0
+        },
+        "GET /api/events/:id/seat-map": {
+          "requests": 60,
+          "failures": 0,
+          "rps": 4.33,
+          "p95_ms": 200.0
+        },
+        "GET /api/wallet": {
+          "requests": 45,
+          "failures": 0,
+          "rps": 3.25,
+          "p95_ms": 240.0
+        },
+        "POST /api/auth/login": {
+          "requests": 38,
+          "failures": 0,
+          "rps": 2.74,
+          "p95_ms": 1200.0
+        }
+      }
+    },
+    {
+      "users": 30,
+      "run": 1,
+      "requests": 58,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 4.13,
+      "p50_ms": 5300.0,
+      "p95_ms": 9500.0,
+      "p99_ms": 9500.0,
+      "endpoints": {
+        "/api/Admin/auth/login [init]": {
+          "requests": 18,
+          "failures": 0,
+          "rps": 1.28,
+          "p95_ms": 9500.0
+        },
+        "/api/auth/login [init]": {
+          "requests": 30,
+          "failures": 0,
+          "rps": 2.13,
+          "p95_ms": 8500.0
+        },
+        "GET /api/events": {
+          "requests": 4,
+          "failures": 0,
+          "rps": 0.28,
+          "p95_ms": 3000.0
+        },
+        "GET /api/events/:id/seat-map": {
+          "requests": 2,
+          "failures": 0,
+          "rps": 0.14,
+          "p95_ms": 3600.0
+        },
+        "GET /api/wallet": {
+          "requests": 3,
+          "failures": 0,
+          "rps": 0.21,
+          "p95_ms": 3000.0
+        },
+        "POST /api/auth/login": {
+          "requests": 1,
+          "failures": 0,
+          "rps": 0.07,
+          "p95_ms": 5600.0
+        }
+      }
+    },
+    {
+      "users": 30,
+      "run": 2,
+      "requests": 84,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 5.95,
+      "p50_ms": 5000.0,
+      "p95_ms": 9500.0,
+      "p99_ms": 11000.0,
+      "endpoints": {
+        "/api/Admin/auth/login [init]": {
+          "requests": 30,
+          "failures": 0,
+          "rps": 2.13,
+          "p95_ms": 11000.0
+        },
+        "/api/auth/login [init]": {
+          "requests": 30,
+          "failures": 0,
+          "rps": 2.13,
+          "p95_ms": 7400.0
+        },
+        "GET /api/events": {
+          "requests": 9,
+          "failures": 0,
+          "rps": 0.64,
+          "p95_ms": 5700.0
+        },
+        "GET /api/events/:id/seat-map": {
+          "requests": 6,
+          "failures": 0,
+          "rps": 0.43,
+          "p95_ms": 3600.0
+        },
+        "GET /api/wallet": {
+          "requests": 5,
+          "failures": 0,
+          "rps": 0.35,
+          "p95_ms": 4600.0
+        },
+        "POST /api/auth/login": {
+          "requests": 4,
+          "failures": 0,
+          "rps": 0.28,
+          "p95_ms": 3700.0
+        }
+      }
+    },
+    {
+      "users": 30,
+      "run": 3,
+      "requests": 55,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 3.94,
+      "p50_ms": 5000.0,
+      "p95_ms": 9300.0,
+      "p99_ms": 12000.0,
+      "endpoints": {
+        "/api/Admin/auth/login [init]": {
+          "requests": 18,
+          "failures": 0,
+          "rps": 1.29,
+          "p95_ms": 12000.0
+        },
+        "/api/auth/login [init]": {
+          "requests": 30,
+          "failures": 0,
+          "rps": 2.15,
+          "p95_ms": 7900.0
+        },
+        "GET /api/events": {
+          "requests": 2,
+          "failures": 0,
+          "rps": 0.14,
+          "p95_ms": 4700.0
+        },
+        "GET /api/events/:id/seat-map": {
+          "requests": 1,
+          "failures": 0,
+          "rps": 0.07,
+          "p95_ms": 3700.0
+        },
+        "GET /api/wallet": {
+          "requests": 3,
+          "failures": 0,
+          "rps": 0.21,
+          "p95_ms": 3400.0
+        },
+        "POST /api/auth/login": {
+          "requests": 1,
+          "failures": 0,
+          "rps": 0.07,
+          "p95_ms": 6600.0
+        }
+      }
+    }
+  ]
+}

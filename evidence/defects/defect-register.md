@@ -10,9 +10,16 @@
 | Defect ID | Req / Test Ref | Environment | Steps to Reproduce | Expected Result | Actual Result | Severity | Status | Evidence |
 |---|---|---|---|---|---|---|---|---|
 | **DEF-01** | `FR-02`, `FR-05`, `FR-17`, `FR-31` / Locust L2 & L3 | Windows 11, Node `v22.23.2`, MariaDB `10.4.32`, `PORT=5056` | Run `python scripts/run_locust_suite.py` at 10 users (`L2`) and 30 users (`L3`) for `15s` against `127.0.0.1:5056`. | Aggregate `p95 <= 400ms` (L2) and `<= 800ms` (L3); `GET /api/wallet` `p95 <= 350ms`; throughput scales from L2 to L3. | L2 `p95 = 1633.3ms` (`GET /api/wallet = 860ms`); L3 `p95 = 9433.3ms`, throughput collapses `20.32 -> 4.67 req/s`. | **High (Design Tradeoff / Workload Artifact)** | **Root Cause Verified (Awaiting Decision)** | [performance-report.md](../performance/performance-report.md), [v2_summary.json](../performance/v2_summary.json) |
-| **DEF-02** | `FR-32` / CI ESLint (`no-undef` on `3ef20ee`) | GitHub Actions (`ubuntu-latest`, Node `22`) vs. local working tree | Checkout commit `3ef20ee` and run `npm run lint` (or call `handleAdminEventRejectionRefund` in `venueOwnerEscrowService.js`). | `handleAdminEventRejectionRefund` notifies host/venue owner after `for (const booking of bookings)` loop without `ReferenceError`. | In committed `3ef20ee`, lines `445, 453, 456, 459` reference `booking` **outside** the `for (const booking of bookings)` loop, causing 6 ESLint `no-undef` errors and a runtime `ReferenceError: booking is not defined`. *(Local working tree already has an uncommitted fix that was never committed to `main`.)* | **High** | **Open (Fix Exists Uncommitted in Working Tree — Awaiting OK to Commit)** | [def02-ci-repro.txt](./def02-ci-repro.txt) |
 
 *(Note: Zero functional defects were found in Batches 2–3 across all 55 automated Jest tests and 4 Cucumber BDD scenarios. Root cause evidence for `DEF-01`: `bcryptjs` pure-JS hashing (`10` rounds user = `110–156ms`, `12` rounds admin = `355ms` at 1 user) blocks the single Node.js thread during simultaneous `on_start` logins; L3 catalog+seat-map without login achieved `78.1 req/s` and `13.0ms` p95, proving `connectionLimit: 10` is not the bottleneck. Single-machine CPU contention also applies.)*
+
+---
+
+## 2. Baseline Discrepancy Found by CI (Not a Test-Found Defect)
+- **CI-BASE-01 (`backend/services/venueOwnerEscrowService.js` — `booking` out of scope in `3ef20ee`):**
+  - **How it was found:** GitHub Actions CI checked out commit `3ef20ee` and failed at ESLint with `6` `no-undef` errors (`'booking' is not defined` at lines `445, 453, 456, 459`, reproduced in [def02-ci-repro.txt](./def02-ci-repro.txt)).
+  - **Explanation:** The committed baseline (`3ef20ee`) had a genuine `ReferenceError: booking is not defined` in `handleAdminEventRejectionRefund`, while the local working tree already contained an uncommitted fix (along with 14 other modified SUT files and 3 untracked files) from before Batch 1.
+  - **Resolution:** Reclassified as a **baseline discrepancy found by CI** (not claimed as a defect discovered by our tests) and resolved by committing the pre-existing local SUT state in commit `4d31204`.
 
 ---
 

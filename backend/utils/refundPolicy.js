@@ -32,7 +32,10 @@ function calculateRefundPolicy(eventDateRaw, amountPaidRaw, nowRaw = new Date())
   }
 
   const hoursUntil = getHoursUntilEvent(eventDateRaw, nowRaw);
-  if (hoursUntil !== null && hoursUntil >= 24 && hoursUntil < 72) {
+  if (hoursUntil !== null && hoursUntil < 24) {
+    return buildPolicyResult(0, amountPaid, 'no_refund', 'No refund available within 24 hours of event start.');
+  }
+  if (hoursUntil !== null && hoursUntil < 72) {
     return buildPolicyResult(0.5, amountPaid, 'partial_refund_50', 'Partial 50% refund (cancelled 24-72 hours before event).');
   }
 

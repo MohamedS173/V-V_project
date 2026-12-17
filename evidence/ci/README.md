@@ -17,6 +17,6 @@
 
 ---
 
-## 2. Screenshots & Logs Checklist
-- `evidence/ci/ci-green-main.png` — **To be added by team** (screenshot of run `50147326987`).
-- `evidence/ci/ci-red-demo.png` — **To be added by team** (screenshot of job `154641653433`).
+## 2. Screenshots & Logs
+- [ci-green-main.png](./ci-green-main.png) — **Present** (screenshot of passing run `50147326987`).
+- [ci-red-demo.png](./ci-red-demo.png) — **Present** (screenshot of controlled failing job `154641653433`).

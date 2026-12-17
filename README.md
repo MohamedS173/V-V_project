@@ -13,6 +13,8 @@
 | **Mohamed Emad** | `320230165` | Environment & DB Seed/Reset Automation, Static Analysis (ESLint + FR Review), Locust Performance Testing, GitHub Actions CI/CD |
 | **Omar Mohamed** | `320230162` | System & Acceptance Tests (Playwright), Real-Time Chat (`socket.io-client`), TDD/ATDD/BDD Cancellation Policy, Defect Tracking & Completion Report |
 
+> **Git Authorship Note:** All 44 V&V commits on `main` were pushed from a single paired workstation under the Git identity `Mohamed Emad` (with 8 earlier SUT commits under `Elshaboury2005`). Individual role splits and reflections document each member's contribution; *[Team: update this table if additional commits are pushed from separate Git accounts before final submission]*.
+
 ---
 
 ## 2. Dependencies & Prerequisites
@@ -49,7 +51,8 @@ Verify health endpoint: `GET http://127.0.0.1:5000/api/health` → `{"status":"O
 
 ## 4. Verification Commands
 - **Static Analysis (ESLint):** `npm run lint`
-- **Functional Test Suite (Batch 2+):** `npm test`
+- **Functional Test Suite (One Command):** `npm test` (runs 6 Jest suites / 55 tests: component, white-box, TDD, integration, Playwright system, acceptance)
+- **BDD Acceptance Scenarios (Cucumber):** `npm run test:bdd` (runs 4 scenarios / 24 steps)
 - **Database Reset & Seed:** `npm run db:reset`
 
 ---

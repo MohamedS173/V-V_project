@@ -12,6 +12,7 @@ const {
   insertNotificationInTransaction
 } = require('../utils/refundWalletUtils');
 const { processRefundFromVault } = require('../services/eventVaultService');
+const { calculateRefundPolicy } = require('../utils/refundPolicy');
 
 function getTicketLimits(maxSeats) {
   const config = resolveSeatConfig(maxSeats);
@@ -55,28 +56,6 @@ function estimateBookingAmountFromTicketPrice(booking) {
 
 function formatMoney(value) {
   return Number(value || 0).toFixed(2);
-}
-
-function calculateRefundPolicy(eventDateRaw, amountPaidRaw) {
-  const amountPaid = roundMoney(amountPaidRaw || 0) || 0;
-
-  if (amountPaid <= 0) {
-    return {
-      refundRate: 0,
-      refundAmount: 0,
-      policyLabel: 'no_refund',
-      reason: 'No paid amount found for this ticket.',
-      isRefundable: false
-    };
-  }
-
-  return {
-    refundRate: 1,
-    refundAmount: amountPaid,
-    policyLabel: 'full_refund',
-    reason: 'Ticket cancelled successfully. Full amount refunded to your wallet.',
-    isRefundable: true
-  };
 }
 
 async function getBookingForCancellation(id, userId, conn) {

@@ -17,6 +17,8 @@ process.env.DB_HOST = DB_HOST;
 process.env.DB_USER = DB_USER;
 process.env.DB_PASSWORD = DB_PASSWORD;
 process.env.DB_NAME = DB_NAME;
+process.env.DEFAULT_ADMIN_ID = process.env.DEFAULT_ADMIN_ID || '30509251603574';
+process.env.DEFAULT_ADMIN_PASSWORD = process.env.DEFAULT_ADMIN_PASSWORD || '123456';
 
 function prepareSql(filePath, targetDb) {
   let sql = fs.readFileSync(filePath, 'utf8');

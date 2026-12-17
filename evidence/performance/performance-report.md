@@ -47,3 +47,21 @@
 2. **DB Pool Contention:** `backend/config/database.js` sets `connectionLimit: 10`, which queues concurrent DB queries at 30 users (3× pool size).
 3. **Short-Run (`15s`) & In-Flight Limitation:** Because `--run-time 15s` stops Locust without a grace `--stop-timeout`, in-flight requests still pending at `t=15s` (such as the 12 uncompleted `/api/Admin/auth/login [init]` calls in L3 Run 1) are not counted in completed totals, making L3 throughput appear even lower (`4.67 req/s`). A 60s+ steady-state run after warmup would better isolate steady-state `GET` throughput.
 4. **Zero HTTP/DB Errors (`0.000%`):** No requests failed or timed out; pre-defined acceptance criteria in [docs/performance-criteria.md](../../docs/performance-criteria.md) remain unchanged.
+
+---
+
+## 4. Isolation & Workload v2 Results (Separate From v1)
+*Note: Workload v1 results above and acceptance criteria in [docs/performance-criteria.md](../../docs/performance-criteria.md) remain untouched. Single-machine CPU contention (Locust + Node.js + MariaDB on one host) applies to all runs.*
+
+### 4.1 L3 Catalog + Seat-Map Isolation (30 Users, No Login, 15s)
+- **Result:** `1024` requests, **`78.1 req/s`**, **`p95 = 13.0 ms`**, **`0.000%` errors**.
+- **Conclusion:** Proves `connectionLimit: 10` in `backend/config/database.js` is **not** the bottleneck; read endpoints handle 30 concurrent users at `13 ms` p95 when `bcryptjs` login bursts are absent.
+
+### 4.2 Workload v2 (Login Once in `on_start`, No `@task` Login, 3 Runs/Level)
+| Load Level | Mean Requests | Mean Throughput (req/s) | Mean p95 (ms) | Mean Error Rate (%) |
+|---|---|---|---|---|
+| **L1 (1 user)** | `46.0` (`47, 45, 46`) | `3.49` | `24.3 ms` | `0.000%` |
+| **L2 (10 users)** | `255.3` (`262, 247, 257`) | `19.58` | `2466.7 ms` | `0.000%` |
+| **L3 (30 users)** | `31.7` (`32, 30, 33`) | `2.82` | `9800.0 ms` | `0.000%` |
+
+- **Interpretation:** Even with `@task` login removed, `on_start` still fires `30` user logins (`bcryptjs` 10 rounds, `110–156 ms` at 1 user) + `30` admin logins (`bcryptjs` 12 rounds, `355 ms` at 1 user) simultaneously, consuming `~14s` of single-thread pure-JS `bcryptjs` CPU time inside the `15s` window.

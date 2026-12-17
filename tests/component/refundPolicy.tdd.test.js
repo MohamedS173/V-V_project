@@ -20,4 +20,13 @@ describe('TDD: Tiered Cancellation Refund Policy', () => {
     expect(res.policyLabel).toBe('no_refund');
     expect(res.isRefundable).toBe(false);
   });
+
+  test('Cycle 2: returns 50% partial refund when cancelled between 24 and 72 hours before event', () => {
+    const eventDate = new Date(now.getTime() + 48 * 3600000);
+    const res = calculateRefundPolicy(eventDate, 200, now);
+    expect(res.refundRate).toBe(0.5);
+    expect(res.refundAmount).toBe(100);
+    expect(res.policyLabel).toBe('partial_refund_50');
+    expect(res.isRefundable).toBe(true);
+  });
 });

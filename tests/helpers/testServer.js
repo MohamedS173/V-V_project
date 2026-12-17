@@ -1,6 +1,5 @@
 const path = require('path');
-const { spawn } = require('child_process');
-const { resetAndSeed } = require('../../scripts/db-reset');
+const { spawn, execFileSync } = require('child_process');
 
 const TEST_PORT = process.env.TEST_PORT || '5055';
 const BASE_URL = `http://127.0.0.1:${TEST_PORT}`;
@@ -21,7 +20,9 @@ async function waitForHealth(url, timeoutMs = 20000) {
 
 async function ensureTestServer({ resetDb = false } = {}) {
   if (resetDb) {
-    await resetAndSeed();
+    execFileSync(process.execPath, [path.join(__dirname, '../../scripts/db-reset.js')], {
+      stdio: 'ignore'
+    });
   }
 
   // Reuse if already running from an earlier test file in the same Jest run

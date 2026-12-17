@@ -7,7 +7,7 @@
     "install:all": "npm install && cd backend && npm install",
     "db:reset": "node scripts/db-reset.js",
     "lint": "node node_modules/eslint/bin/eslint.js backend frontend/js --format stylish",
-    "test": "node node_modules/jest/bin/jest.js --runInBand"
+    "test": "node node_modules/jest/bin/jest.js --runInBand --forceExit"
   },
   "dependencies": {
     "body-parser": "^1.20.2",
@@ -20,6 +20,7 @@
     "@cucumber/cucumber": "^13.3.0",
     "eslint": "^10.17.0",
     "jest": "^30.5.2",
+    "playwright": "^1.66.0",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2"
   }

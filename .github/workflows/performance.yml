@@ -1,0 +1,41 @@
+name: Performance Experiment (Manual)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  locust:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: event_registration_test_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Node and Python dependencies
+        run: |
+          npm run install:all
+          pip install locust matplotlib
+      - name: Run 3-level Locust suite
+        run: python scripts/run_locust_suite.py
+      - name: Upload performance artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: locust-performance-evidence
+          path: evidence/performance/

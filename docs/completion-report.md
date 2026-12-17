@@ -56,7 +56,8 @@
 2. **Performance Environment:** Locust, Node.js, and MariaDB shared one workstation, and runs were `15s` each (excluded in-flight requests at `t=15s`).
 3. **Mocked AI & Simulated Payments:** OpenAI and Flask ML calls were mocked/isolated (`AI_SERVICE_URL=http://127.0.0.1:59999`), and card payments used simulated inputs.
 4. **Uncommitted-SUT Lesson:** Initial evidence was collected against an uncommitted local SUT state until CI caught `CI-BASE-01`.
-5. **Risk-Prioritized Coverage Gaps:** Lower-risk `FR-03`, `FR-04`, `FR-13`, `FR-14`, `FR-16`, `FR-23`, `FR-24`, `FR-26`, `FR-28` were not automated within the 3-day window.
+5. **Clean-Clone Verification & Lesson Learned:** A clean-clone check initially failed because (a) `npm install` at root did not install `backend/` dependencies (`uuid`, `mysql2`), (b) `package-lock.json` was out of sync with `playwright`, and (c) `scripts/db-reset.js` lacked `DEFAULT_ADMIN_PASSWORD` fallback when `.env` is absent. Fixed via `npm run setup` (`scripts/setup.js`), `.env.example`, lockfile sync (`d15b0ba`), and `db-reset.js` defaults (`a3d6581`); verified on a real fresh clone with `55/55` Jest tests and `4/4` BDD scenarios passing.
+6. **Risk-Prioritized Coverage Gaps:** Lower-risk `FR-03`, `FR-04`, `FR-13`, `FR-14`, `FR-16`, `FR-23`, `FR-24`, `FR-26`, `FR-28` were not automated within the 3-day window.
 
 ### 4.3 Open Risks
 - **Login-Burst CPU Saturation (`PERF-01` / `RSK-12`):** Concurrent `bcryptjs` logins saturate the Node.js event loop; mitigated operationally by recommending native `bcrypt` and login rate-limiting post-release.
@@ -72,4 +73,4 @@
 
 ## 6. Retrospective
 - **What Went Well:** Black-box designs derived before code inspection prevented bias; `db-reset.js` made integration/E2E runs deterministic; GitHub Actions CI caught `CI-BASE-01` immediately; workload `v3` + isolation cleanly separated `bcryptjs` burst cost from steady-state API performance.
-- **What Could Be Improved:** Commit or verify clean `git status` of the SUT baseline **before** Batch 1; use `60s+` steady-state Locust runs alongside warm-up from the start; distribute Git commits across all 3 team members' Git identities.
+- **What Could Be Improved:** Commit or verify clean `git status` of the SUT baseline **before** Batch 1; verify clean-clone setup (`npm run setup` covering both root and `backend/` + lockfile sync) early rather than assuming local `node_modules` state; use `60s+` steady-state Locust runs alongside warm-up from the start; distribute Git commits across all 3 team members' Git identities.

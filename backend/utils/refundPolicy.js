@@ -1,9 +1,16 @@
+const REFUND_TIERS = [
+  { minHours: 72, rate: 1, label: 'full_refund', reason: 'Full refund (cancelled >= 72 hours before event).' },
+  { minHours: 24, rate: 0.5, label: 'partial_refund_50', reason: 'Partial 50% refund (cancelled 24-72 hours before event).' },
+  { minHours: -Infinity, rate: 0, label: 'no_refund', reason: 'No refund available within 24 hours of event start.' }
+];
+
 function roundMoney(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return null;
   return Number(n.toFixed(2));
 }
 
+/** Compute whole/fractional hours remaining until event start, or null if date is invalid. */
 function getHoursUntilEvent(eventDateRaw, nowRaw = new Date()) {
   if (!eventDateRaw) return null;
   const eventDate = new Date(eventDateRaw);
@@ -25,6 +32,7 @@ function buildPolicyResult(refundRate, amountPaid, policyLabel, reason) {
   };
 }
 
+/** Calculate tiered cancellation refund policy based on hours remaining until event start. */
 function calculateRefundPolicy(eventDateRaw, amountPaidRaw, nowRaw = new Date()) {
   const amountPaid = roundMoney(amountPaidRaw || 0) || 0;
   if (amountPaid <= 0) {
@@ -32,14 +40,12 @@ function calculateRefundPolicy(eventDateRaw, amountPaidRaw, nowRaw = new Date())
   }
 
   const hoursUntil = getHoursUntilEvent(eventDateRaw, nowRaw);
-  if (hoursUntil !== null && hoursUntil < 24) {
-    return buildPolicyResult(0, amountPaid, 'no_refund', 'No refund available within 24 hours of event start.');
-  }
-  if (hoursUntil !== null && hoursUntil < 72) {
-    return buildPolicyResult(0.5, amountPaid, 'partial_refund_50', 'Partial 50% refund (cancelled 24-72 hours before event).');
+  if (hoursUntil === null) {
+    return buildPolicyResult(1, amountPaid, 'full_refund', 'Full refund.');
   }
 
-  return buildPolicyResult(1, amountPaid, 'full_refund', 'Full refund (cancelled >= 72 hours before event).');
+  const tier = REFUND_TIERS.find((t) => hoursUntil >= t.minHours) || REFUND_TIERS[REFUND_TIERS.length - 1];
+  return buildPolicyResult(tier.rate, amountPaid, tier.label, tier.reason);
 }
 
-module.exports = { calculateRefundPolicy, getHoursUntilEvent };
+module.exports = { calculateRefundPolicy, getHoursUntilEvent, REFUND_TIERS };

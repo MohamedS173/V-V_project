@@ -29,4 +29,22 @@ describe('TDD: Tiered Cancellation Refund Policy', () => {
     expect(res.policyLabel).toBe('partial_refund_50');
     expect(res.isRefundable).toBe(true);
   });
+
+  test('Cycle 3a: returns 0% no_refund when cancelled < 24 hours before event', () => {
+    const eventDate = new Date(now.getTime() + 12 * 3600000);
+    const res = calculateRefundPolicy(eventDate, 200, now);
+    expect(res.refundRate).toBe(0);
+    expect(res.refundAmount).toBe(0);
+    expect(res.policyLabel).toBe('no_refund');
+    expect(res.isRefundable).toBe(false);
+  });
+
+  test('Cycle 3b: enforces exact 24h and 72h boundaries', () => {
+    const at24 = calculateRefundPolicy(new Date(now.getTime() + 24 * 3600000), 200, now);
+    const under24 = calculateRefundPolicy(new Date(now.getTime() + 23.99 * 3600000), 200, now);
+    const under72 = calculateRefundPolicy(new Date(now.getTime() + 71.99 * 3600000), 200, now);
+    expect(at24.refundRate).toBe(0.5);
+    expect(under24.refundRate).toBe(0);
+    expect(under72.refundRate).toBe(0.5);
+  });
 });

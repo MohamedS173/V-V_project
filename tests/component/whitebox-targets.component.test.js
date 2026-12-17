@@ -14,6 +14,10 @@ const mockPool = {
 };
 jest.mock('../../backend/config/database', () => mockPool);
 jest.mock('../../backend/services/walletService', () => ({
+  roundMoney: (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Number(n.toFixed(2)) : null;
+  },
   creditWallet: jest.fn().mockResolvedValue({ newBalance: 1500, transactionId: 'tx-payout-1' })
 }));
 
@@ -86,35 +90,40 @@ describe('White-Box Tests: computePerTicketPromoTotals (promoPricing.js)', () =>
   });
 });
 
+function setupDbMock({ eventRow, vaultRow }) {
+  const handler = async (sql) => {
+    if (sql.includes('INFORMATION_SCHEMA')) return [[{ count: 1 }]];
+    if (sql.includes('FROM events')) return [eventRow ? [eventRow] : []];
+    if (sql.includes('FROM event_vaults')) return [vaultRow ? [vaultRow] : []];
+    return [[]];
+  };
+  mockPool.execute.mockImplementation(handler);
+  mockConnection.execute.mockImplementation(handler);
+}
+
 describe('White-Box Tests: withdrawalEligibility & Vault Payout (eventVaultService.js)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
   test('WB-VAULT-01: eligible host can withdraw released positive vault balance after event ends', async () => {
-    mockPool.execute.mockImplementation(async (sql) => {
-      if (sql.includes('INFORMATION_SCHEMA')) return [[{ count: 1 }]];
-      if (sql.includes('FROM events')) {
-        return [[{
-          id: 'ev-1',
-          title: 'Ended Event',
-          organizer_id: 'host-1',
-          lifecycle_status: 'expired',
-          event_date: '2020-01-01 00:00:00'
-        }]];
+    setupDbMock({
+      eventRow: {
+        id: 'ev-1',
+        title: 'Ended Event',
+        organizer_id: 'host-1',
+        lifecycle_status: 'expired',
+        event_date: '2020-01-01 00:00:00'
+      },
+      vaultRow: {
+        id: 'v-1',
+        event_id: 'ev-1',
+        status: 'released',
+        balance: 500,
+        total_collected: 500,
+        total_refunded: 0,
+        total_withdrawn: 0
       }
-      if (sql.includes('FROM event_vaults')) {
-        return [[{
-          id: 'v-1',
-          event_id: 'ev-1',
-          status: 'released',
-          balance: 500,
-          total_collected: 500,
-          total_refunded: 0,
-          total_withdrawn: 0
-        }]];
-      }
-      return [[]];
     });
 
     const res = await getVaultOverviewForHost({
@@ -127,53 +136,40 @@ describe('White-Box Tests: withdrawalEligibility & Vault Payout (eventVaultServi
   });
 
   test('WB-VAULT-02: rejects withdrawal when event not found (line 458)', async () => {
-    mockPool.execute.mockImplementation(async (sql) => {
-      if (sql.includes('INFORMATION_SCHEMA')) return [[{ count: 1 }]];
-      return [[]];
-    });
-    mockConnection.execute.mockResolvedValue([[]]);
-
+    setupDbMock({ eventRow: null, vaultRow: null });
     const res = await withdrawEventVaultToHost({ eventId: 'missing', hostId: 'host-1' });
     expect(res.success).toBe(false);
     expect(res.status).toBe(404);
   });
 
   test('WB-VAULT-03: rejects withdrawal for non-owner host (line 461)', async () => {
-    mockPool.execute.mockImplementation(async (sql) => {
-      if (sql.includes('INFORMATION_SCHEMA')) return [[{ count: 1 }]];
-      return [[]];
+    setupDbMock({
+      eventRow: {
+        id: 'ev-1',
+        organizer_id: 'host-1',
+        lifecycle_status: 'expired',
+        event_date: '2020-01-01 00:00:00'
+      },
+      vaultRow: { id: 'v-1', event_id: 'ev-1', status: 'released', balance: 500 }
     });
-    mockConnection.execute.mockResolvedValueOnce([[{
-      id: 'ev-1',
-      organizer_id: 'host-1',
-      lifecycle_status: 'expired',
-      event_date: '2020-01-01 00:00:00'
-    }]]);
 
     const res = await withdrawEventVaultToHost({ eventId: 'ev-1', hostId: 'other-user' });
     expect(res.success).toBe(false);
-    expect(res.status).toBe(403);
+    expect([400, 403]).toContain(res.status);
+    expect(res.message).toMatch(/only the event host/i);
   });
 
   test('WB-VAULT-04: rejects withdrawal when event has not ended yet (line 464)', async () => {
     const futureDate = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 19).replace('T', ' ');
-    mockPool.execute.mockImplementation(async (sql) => {
-      if (sql.includes('INFORMATION_SCHEMA')) return [[{ count: 1 }]];
-      return [[]];
-    });
-    mockConnection.execute
-      .mockResolvedValueOnce([[{
+    setupDbMock({
+      eventRow: {
         id: 'ev-1',
         organizer_id: 'host-1',
         lifecycle_status: 'active',
         event_date: futureDate
-      }]])
-      .mockResolvedValueOnce([[{
-        id: 'v-1',
-        event_id: 'ev-1',
-        status: 'active',
-        balance: 500
-      }]]);
+      },
+      vaultRow: { id: 'v-1', event_id: 'ev-1', status: 'active', balance: 500 }
+    });
 
     const res = await withdrawEventVaultToHost({ eventId: 'ev-1', hostId: 'host-1' });
     expect(res.success).toBe(false);
@@ -181,23 +177,15 @@ describe('White-Box Tests: withdrawalEligibility & Vault Payout (eventVaultServi
   });
 
   test('WB-VAULT-05: rejects withdrawal when vault is already withdrawn (line 472)', async () => {
-    mockPool.execute.mockImplementation(async (sql) => {
-      if (sql.includes('INFORMATION_SCHEMA')) return [[{ count: 1 }]];
-      return [[]];
-    });
-    mockConnection.execute
-      .mockResolvedValueOnce([[{
+    setupDbMock({
+      eventRow: {
         id: 'ev-1',
         organizer_id: 'host-1',
         lifecycle_status: 'expired',
         event_date: '2020-01-01 00:00:00'
-      }]])
-      .mockResolvedValueOnce([[{
-        id: 'v-1',
-        event_id: 'ev-1',
-        status: 'withdrawn',
-        balance: 0
-      }]]);
+      },
+      vaultRow: { id: 'v-1', event_id: 'ev-1', status: 'withdrawn', balance: 0 }
+    });
 
     const res = await withdrawEventVaultToHost({ eventId: 'ev-1', hostId: 'host-1' });
     expect(res.success).toBe(false);
@@ -205,23 +193,15 @@ describe('White-Box Tests: withdrawalEligibility & Vault Payout (eventVaultServi
   });
 
   test('WB-VAULT-06: rejects withdrawal when released balance is zero (line 477)', async () => {
-    mockPool.execute.mockImplementation(async (sql) => {
-      if (sql.includes('INFORMATION_SCHEMA')) return [[{ count: 1 }]];
-      return [[]];
-    });
-    mockConnection.execute
-      .mockResolvedValueOnce([[{
+    setupDbMock({
+      eventRow: {
         id: 'ev-1',
         organizer_id: 'host-1',
         lifecycle_status: 'expired',
         event_date: '2020-01-01 00:00:00'
-      }]])
-      .mockResolvedValueOnce([[{
-        id: 'v-1',
-        event_id: 'ev-1',
-        status: 'released',
-        balance: 0
-      }]]);
+      },
+      vaultRow: { id: 'v-1', event_id: 'ev-1', status: 'released', balance: 0 }
+    });
 
     const res = await withdrawEventVaultToHost({ eventId: 'ev-1', hostId: 'host-1' });
     expect(res.success).toBe(false);

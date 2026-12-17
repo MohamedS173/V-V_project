@@ -74,3 +74,16 @@
 - **Optional Improvements (Report Only — Not Implemented):**
   1. Replace pure-JS `bcryptjs` with native C++ `bcrypt` (or worker-thread hashing) so password verification does not block the Node.js event loop under concurrent login bursts.
   2. Add rate limiting on `POST /api/auth/login` and `POST /api/Admin/auth/login` to protect against login-burst CPU exhaustion.
+
+---
+
+## 6. Workload v3 Steady-State Results (Pre-Authenticated Warm-Up Excluded, Separate Set)
+*Pre-login tokens obtained during warm-up before the `15s` measurement window; measures `GET /api/events`, `GET /api/events/:id/seat-map`, `GET /api/wallet`, and `GET /api/Admin/reports/revenue` with DB reset before each run.*
+
+| Load Level | Mean Requests | Mean Throughput (req/s) | Mean p95 (ms) | Mean Error Rate (%) | Steady-State Observation |
+|---|---|---|---|---|---|
+| **L1 (1 user)** | `47.0` | `3.63` | `27.7 ms` | `0.000%` | Meets all steady-state latency/error criteria |
+| **L2 (10 users)** | `445.0` | `33.21` | `17.3 ms` | `0.000%` | Meets L2 criteria (`33.21 >= 20 req/s`, `17.3 <= 400 ms`) |
+| **L3 (30 users)** | `1269.7` | `92.71` | `21.0 ms` | `0.000%` | Linear throughput scaling (`92.71 req/s`), `21.0 <= 800 ms` |
+
+- **Conclusion:** Excluding the `on_start` `bcryptjs` login burst confirms the Node.js API and MySQL/MariaDB pool (`connectionLimit: 10`) scale linearly from `1` to `30` concurrent users with `p95 <= 28 ms` and `0.000%` errors.

@@ -1,16 +1,17 @@
 # Individual Reflection — Omar Mohamed (`320230162`)
 
-> **DRAFT NOTICE:** This is a structured draft based on project artifacts and commits. **You must rewrite this in your own words before final submission.**
+> **STUDENT ACTION REQUIRED:** This template contains verified project facts and `[STUDENT: ...]` fill-in fields. **You must complete every `[STUDENT: ...]` field and rewrite this reflection in your own words before final submission.**
 
-## 1. My Contributions
-- **System & Acceptance Testing:** Implemented `5` Playwright E2E system tests (`tests/system/e2e.system.test.js`) and `3` end-to-end business acceptance tests (`tests/acceptance/uat.acceptance.test.js`, `c7bfde1`), plus Socket.IO real-time chat verification (`TC-INT-07`).
-- **TDD / ATDD / BDD Feature Delivery:** Authored [tdd-feature-spec.md](../docs/tdd-feature-spec.md) (`3b052ee`), `4` ATDD cases (`9b38023`), `4` executable Cucumber BDD scenarios (`19a399e`), and `3` full Red → Green → Refactor Git cycles (`d00173a`..`5a0a44d`) implementing the tiered `72h/24h` cancellation refund policy in `backend/utils/refundPolicy.js`.
-- **Defect & Completion Reporting:** Maintained [defect-register.md](../evidence/defects/defect-register.md) (`93e7f12`..`0c1f860`), [traceability-matrix.md](../test-design/traceability/traceability-matrix.md) (`e093bfc`), and [completion-report.md](../docs/completion-report.md) (`9837019`).
+## 1. Project Context (Verified Facts)
+- **System Under Test:** Elshaboury Events (`1.0.0`), verified against `FR-01`–`FR-34` with risk-based prioritization on checkout, wallet/vault, cancellation/refunds, card withdrawals, and admin lockdown.
+- **Tooling & Results:** ESLint (`0` errors, `57` warnings), Jest + Supertest + `socket.io-client` + Playwright (`6` suites, `55/55` tests passing), Cucumber BDD (`4/4` scenarios, `24/24` steps), `3` TDD Red–Green–Refactor cycles on `backend/utils/refundPolicy.js`, white-box coverage on `promoPricing.js` (`100%` stmts / `91.17%` branch) and `eventVaultService.js` (`58.84%` stmts / `46.32%` branch), Locust performance (`v1`/`v2`/`v3` + isolation diagnosing `PERF-01`), GitHub Actions CI (`mysql:8.0`), and clean-clone verification (`npm run setup` + `db:reset`).
 
-## 2. Challenges Faced
-- **Playwright UI Timing & Selectors:** `TC-SYS-03` initially timed out waiting on `#walletBalanceNumber` because `wallet.js` overwrote `#walletBalanceValue` and redirected to `wallet-topup-payment.html`. Inspecting the DOM and updating the locator fixed the flakiness.
-- **Honest Defect Classification:** Distinguishing real code defects from static hygiene (`STAT-01/02`), environment dialect (`ENV-01`), CI baseline drift (`CI-BASE-01`), and `bcryptjs` design tradeoffs (`PERF-01`) required disciplined evidence over defect inflation.
+## 2. My Personal Contribution
+- `[STUDENT: Describe in 2–4 sentences the parts of the project you personally worked on or led (e.g., planning, test design, test implementation, review, CI, or defense preparation).]`
+- `[STUDENT: Note your assigned defense presentation sections from docs/defense/team-split.md.]`
 
-## 3. Lessons Learned
-- Writing ATDD and BDD specs before coding keeps business rules unambiguous across `bookingController.js` and `refundPolicy.js`.
-- Maintaining strict Git discipline (failing `test(red)` logs before `feat(green)` and `refactor`) makes verification auditable.
+## 3. Challenges Faced
+- `[STUDENT: Describe 1–2 concrete technical or process challenges you personally encountered (for example: Playwright selectors/waits, TDD/ATDD/BDD refund policy implementation, honest defect classification, or clean-clone verification) and how they were resolved.]`
+
+## 4. Lessons Learned
+- `[STUDENT: State 1–2 key lessons you learned from this V&V project in your own words.]`

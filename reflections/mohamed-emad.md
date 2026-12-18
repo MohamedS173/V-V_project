@@ -1,16 +1,17 @@
 # Individual Reflection — Mohamed Emad (`320230165`)
 
-> **DRAFT NOTICE:** This is a structured draft based on project artifacts and commits. **You must rewrite this in your own words before final submission.**
+> **STUDENT ACTION REQUIRED:** This template contains verified project facts and `[STUDENT: ...]` fill-in fields. **You must complete every `[STUDENT: ...]` field and rewrite this reflection in your own words before final submission.**
 
-## 1. My Contributions
-- **Test Environment & DB Automation:** Built `scripts/db-reset.js` (`3994b15`) to isolate all tests on `event_registration_test_db` and handle the MariaDB `10.4.32` `expires_at` dialect difference (`ENV-01`).
-- **Static Analysis & FR Review:** Configured `eslint.config.mjs` (`1587860`) eliminating `17` config-noise errors without disabling any rule, leaving `57` genuine warnings (`STAT-01`, `STAT-02`), and documented `REV-01`–`REV-14` in [requirements-review.md](../docs/review/requirements-review.md).
-- **Performance & CI/CD:** Defined pre-execution criteria ([performance-criteria.md](../docs/performance-criteria.md)), ran Locust `v1`, `v2`, catalog-only isolation, and steady-state `v3` (`7215931`, `5cc9be2`, `86d491b`), and built the staged `mysql:8.0` GitHub Actions workflows (`.github/workflows/ci.yml`, `performance.yml`, `8c3fc5c`).
+## 1. Project Context (Verified Facts)
+- **System Under Test:** Elshaboury Events (`1.0.0`), verified against `FR-01`–`FR-34` with risk-based prioritization on checkout, wallet/vault, cancellation/refunds, card withdrawals, and admin lockdown.
+- **Tooling & Results:** ESLint (`0` errors, `57` warnings), Jest + Supertest + `socket.io-client` + Playwright (`6` suites, `55/55` tests passing), Cucumber BDD (`4/4` scenarios, `24/24` steps), `3` TDD Red–Green–Refactor cycles on `backend/utils/refundPolicy.js`, white-box coverage on `promoPricing.js` (`100%` stmts / `91.17%` branch) and `eventVaultService.js` (`58.84%` stmts / `46.32%` branch), Locust performance (`v1`/`v2`/`v3` + isolation diagnosing `PERF-01`), GitHub Actions CI (`mysql:8.0`), and clean-clone verification (`npm run setup` + `db:reset`).
 
-## 2. Challenges Faced
-- **CI Baseline Discrepancy (`CI-BASE-01`):** Our first CI push (`3ef20ee`) failed ESLint on `venueOwnerEscrowService.js` because 18 pre-existing SUT files were uncommitted locally. Committing them (`4d31204`) brought CI to green (`50147326987`).
-- **Diagnosing `PERF-01`:** `v1` and `v2` failed L2/L3 p95 targets; isolating catalog/seat-map (`13ms` p95 at 30 users) and `v3` steady-state (`92.71 req/s`, `21ms` p95) proved `bcryptjs` login bursts—not `connectionLimit: 10`—caused the bottleneck.
+## 2. My Personal Contribution
+- `[STUDENT: Describe in 2–4 sentences the parts of the project you personally worked on or led (e.g., planning, test design, test implementation, review, CI, or defense preparation).]`
+- `[STUDENT: Note your assigned defense presentation sections from docs/defense/team-split.md.]`
 
-## 3. Lessons Learned
-- Clean-checkout CI is indispensable for catching local working-tree drift.
-- Never relax performance acceptance criteria after seeing bad numbers; instead isolate variables one at a time (`v1` -> isolation -> `v2` -> `v3`) to find the true root cause.
+## 3. Challenges Faced
+- `[STUDENT: Describe 1–2 concrete technical or process challenges you personally encountered (for example: MariaDB vs MySQL 8 schema dialect ENV-01, CI-BASE-01 uncommitted SUT drift, PERF-01 bcryptjs diagnosis, or clean-clone setup issues) and how they were resolved.]`
+
+## 4. Lessons Learned
+- `[STUDENT: State 1–2 key lessons you learned from this V&V project in your own words.]`

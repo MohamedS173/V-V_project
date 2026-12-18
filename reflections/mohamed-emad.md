@@ -7,7 +7,7 @@
 
 ## 2. My Personal Contribution
 - I worked with my team on the Locust performance experiment (1, 10 and 30 users), the TDD cycles for the tiered refund policy, and the GitHub Actions pipeline with a controlled failing run.
-- Performance, TDD and CI (Locust, refund TDD cycles, GitHub Actions)
+- In the defense I will explain the Locust performance experiment and the PERF-01 analysis (v1, v2, v3), the TDD cycles for the tiered refund policy, and the GitHub Actions pipeline with the controlled failing run.
 
 ## 3. Challenges Faced
 - The hardest problem was that the project passed on our machine but failed on a clean clone. We found that the backend dependencies were not installed by the root install, and that the admin default password differed between the database reset script and the tests.

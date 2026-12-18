@@ -7,7 +7,7 @@
 
 ## 2. My Personal Contribution
 - I worked with my team on the test plan, the risk register (13 risks), and the review of the 34 functional requirements, which produced 14 findings. I also helped analyze the ESLint results (0 errors, 57 warnings).
-- Planning and static testing (test plan, 13 risks, 14 FR findings, ESLint)
+- In the defense I will explain our test plan, the 13-risk register, the review of the 34 functional requirements (14 findings), and the ESLint results (0 errors, 57 warnings).
 
 ## 3. Challenges Faced
 - The hardest problem was the first failed CI run. ESLint reported an undefined variable in the committed code, while our local copy had an uncommitted fix. This taught us that our evidence must come from the committed repository.

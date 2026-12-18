@@ -6,7 +6,7 @@
 
 ## 2. My Personal Contribution
 - I worked with my team on deriving black-box tests from the requirements using equivalence partitioning, boundary value analysis, a checkout decision table, and a withdrawal state model, and on automating them with Jest, Supertest and Playwright (55 tests).
-- Test design and automation (EP/BVA, decision table, state model, Jest/Supertest/Playwright)
+- In the defense I will explain how we derived the black-box tests from the requirements (equivalence partitioning, boundary value analysis, the checkout decision table and the withdrawal state model) and how we automated them with Jest, Supertest and Playwright.
 
 ## 3. Challenges Faced
 - The hardest problem was explaining why the performance criteria were missed at 10 and 30 users. We isolated the cause by running a catalog-only test and a steady-state workload, and showed that the slowdown came from bcryptjs hashing during the login burst, not from the database pool.

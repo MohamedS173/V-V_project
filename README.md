@@ -7,13 +7,15 @@
 ---
 
 ## 1. Team Members & Contributions
-| Student Name | Student ID | Primary Responsibilities |
-|---|---|---|
-| **Mohamed Abdelaty** | `320230191` | Test Plan, Risk Register, Black-Box Design (Checkout/Wallet/Vault), White-Box Coverage, Component & Integration Tests |
-| **Mohamed Emad** | `320230165` | Environment & DB Seed/Reset Automation, Static Analysis (ESLint + FR Review), Locust Performance Testing, GitHub Actions CI/CD |
-| **Omar Mohamed** | `320230162` | System & Acceptance Tests (Playwright), Real-Time Chat (`socket.io-client`), TDD/ATDD/BDD Cancellation Policy, Defect Tracking & Completion Report |
+| Student Name | Student ID |
+|---|---|
+| **Mohamed Abdelaty** | `320230191` |
+| **Mohamed Emad** | `320230165` |
+| **Omar Mohamed** | `320230162` |
 
-> **Git Authorship Note:** All 44 V&V commits on `main` were pushed from a single paired workstation under the Git identity `Mohamed Emad` (with 8 earlier SUT commits under `Elshaboury2005`). Individual role splits and reflections document each member's contribution; *[Team: update this table if additional commits are pushed from separate Git accounts before final submission]*.
+The three team members collaborated jointly across all phases of the project: planning and risk analysis, test design (black-box and white-box), test execution and review of results, defect and performance analysis, CI setup, and preparation for the defense.
+
+> **Git Authorship Note:** All V&V commits were made from a single shared workstation under the Git author `Mohamed Emad` (with earlier SUT commits under `Elshaboury2005`). Git authorship therefore does not reflect individual contribution. Who explains each section during the defense is defined in [`docs/defense/team-split.md`](docs/defense/team-split.md).
 
 ---
 

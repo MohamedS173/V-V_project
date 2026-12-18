@@ -1,6 +1,5 @@
 # Individual Reflection — Mohamed Emad (`320230165`)
 
-> **NOTE:** Any remaining `[STUDENT: ...]` field must be completed by the student before final submission.
 
 ## 1. Project Context (Verified Facts)
 - **System Under Test:** Elshaboury Events (`1.0.0`), verified against `FR-01`–`FR-34` with risk-based prioritization on checkout, wallet/vault, cancellation/refunds, card withdrawals, and admin lockdown.
@@ -8,7 +7,7 @@
 
 ## 2. My Personal Contribution
 - I worked with my team on the Locust performance experiment (1, 10 and 30 users), the TDD cycles for the tiered refund policy, and the GitHub Actions pipeline with a controlled failing run.
-- `[STUDENT: Note your assigned defense presentation sections from docs/defense/team-split.md.]`
+- Performance, TDD and CI (Locust, refund TDD cycles, GitHub Actions)
 
 ## 3. Challenges Faced
 - The hardest problem was that the project passed on our machine but failed on a clean clone. We found that the backend dependencies were not installed by the root install, and that the admin default password differed between the database reset script and the tests.

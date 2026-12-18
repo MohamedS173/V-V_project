@@ -1,6 +1,5 @@
 # Individual Reflection — Omar Mohamed (`320230162`)
 
-> **NOTE:** Any remaining `[STUDENT: ...]` field must be completed by the student before final submission.
 
 ## 1. Project Context (Verified Facts)
 - **System Under Test:** Elshaboury Events (`1.0.0`), verified against `FR-01`–`FR-34` with risk-based prioritization on checkout, wallet/vault, cancellation/refunds, card withdrawals, and admin lockdown.
@@ -8,7 +7,7 @@
 
 ## 2. My Personal Contribution
 - I worked with my team on the test plan, the risk register (13 risks), and the review of the 34 functional requirements, which produced 14 findings. I also helped analyze the ESLint results (0 errors, 57 warnings).
-- `[STUDENT: Note your assigned defense presentation sections from docs/defense/team-split.md.]`
+- Planning and static testing (test plan, 13 risks, 14 FR findings, ESLint)
 
 ## 3. Challenges Faced
 - The hardest problem was the first failed CI run. ESLint reported an undefined variable in the committed code, while our local copy had an uncommitted fix. This taught us that our evidence must come from the committed repository.
